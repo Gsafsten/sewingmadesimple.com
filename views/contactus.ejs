@@ -1,18 +1,25 @@
+<!--Garrett Safsten, Will Knudson, Willard Richards, and Logan Johnson
+This view contains the contact information for the Sewing Camp including email and phone details.-->
+<!-- NOTE: This page is primarily static contact information. No client-side scripts
+    are required here; styling matches other public pages for a consistent look. -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Contact Us - Sewing Camp</title>
-
+<title>Contact Us</title>
+<!-- Import Google Fonts for consistent typography -->
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* Unified theme: professional + fun */
-.style1 {font-family: Verdana, Arial, Helvetica, sans-serif;}
-.style6 {font-family: Arial, Helvetica, sans-serif; font-size: 10px;}
-.style13 {font-family:'Fredoka', sans-serif; font-weight:700; color:#d6336c; font-size:22px}
-.style14 {font-family:'Nunito', Arial, sans-serif; color:#475569}
-input, textarea {font-family: Arial, Helvetica, sans-serif; font-size: 12px; border:1px solid #d1d5db; border-radius:6px; padding:8px}
+/* PAGE BACKGROUND */
+body {
+    background: linear-gradient(180deg,#fffefa 0%, #f6f9ff 100%);
+    font-family: 'Nunito', Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    color: #222;
+}
 
-/* Navigation Bar Styles */
+/* NAVIGATION BAR - consistent with other pages */
 .navbar {
     background: linear-gradient(135deg, #2a3d66 0%, #0b3d8a 100%);
     padding: 0;
@@ -22,11 +29,13 @@ input, textarea {font-family: Arial, Helvetica, sans-serif; font-size: 12px; bor
     max-width: 900px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: center;
     flex-wrap: wrap;
 }
 
-.navbar-brand { display: none; }
+.navbar-brand {
+    display: none;
+}
 
 .navbar-menu {
     display: flex;
@@ -36,7 +45,9 @@ input, textarea {font-family: Arial, Helvetica, sans-serif; font-size: 12px; bor
     flex-wrap: wrap;
 }
 
-.navbar-item { position: relative; }
+.navbar-item {
+    position: relative;
+}
 
 .navbar-item a {
     display: block;
@@ -49,17 +60,27 @@ input, textarea {font-family: Arial, Helvetica, sans-serif; font-size: 12px; bor
     border-bottom: 3px solid transparent;
 }
 
-.navbar-item a:hover { background-color: rgba(255,255,255,0.12); border-bottom-color: #ff8fab; }
-.navbar-item a.active { border-bottom-color: #ff8fab; color: #ffb8c8; }
+.navbar-item a:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-bottom-color: #ff8fab;
+}
+
+.navbar-item a.active {
+    border-bottom-color: #ff8fab;
+    color: #ffb8c8;
+}
 
 .navbar-actions {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    padding-right: 12px;
+    gap: 8px;
+    padding: 8px 15px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
 }
 
-.btn-login, .btn-admin, .btn-logout {
+/* BUTTONS */
+.btn-login {
+    background: linear-gradient(135deg, #ff8fab, #d6336c);
     color: #fff;
     padding: 10px 18px;
     border: none;
@@ -68,157 +89,113 @@ input, textarea {font-family: Arial, Helvetica, sans-serif; font-size: 12px; bor
     font-weight: 600;
     font-size: 13px;
     cursor: pointer;
-    transition: box-shadow 0.25s, transform 0.15s;
+    transition: box-shadow 0.3s, transform 0.2s;
 }
 
-.btn-login { background: linear-gradient(135deg,#06b6d4,#0891b2); }
-.btn-login:hover { box-shadow: 0 6px 16px rgba(6,182,212,0.2); transform: translateY(-2px); }
+.btn-login:hover {
+    box-shadow: 0 6px 16px rgba(214, 51, 108, 0.35);
+    transform: translateY(-2px);
+}
 
-.btn-admin { background: linear-gradient(135deg,#3b82f6,#0ea5e9); }
-.btn-admin:hover { box-shadow: 0 6px 16px rgba(59,130,246,0.25); transform: translateY(-2px); }
+.btn-admin {
+    background: linear-gradient(135deg, #0b63ff, #0452d4);
+    color: #fff;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: box-shadow 0.3s, transform 0.2s;
+}
 
-.btn-logout { background: linear-gradient(135deg,#ef4444,#dc2626); }
-.btn-logout:hover { box-shadow: 0 6px 16px rgba(239,68,68,0.25); transform: translateY(-2px); }
+.btn-admin:hover {
+    box-shadow: 0 6px 16px rgba(11, 99, 255, 0.35);
+    transform: translateY(-2px);
+}
 
+.btn-logout {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: box-shadow 0.3s, transform 0.2s;
+}
+
+.btn-logout:hover {
+    box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);
+    transform: translateY(-2px);
+}
+
+/* RESPONSIVE DESIGN - adjustments for smaller screens */
 @media (max-width: 768px) {
-    .navbar { flex-direction: column; align-items: stretch; }
-    .navbar-brand { width: 100%; border-bottom: 1px solid rgba(255,255,255,0.08); }
-    .navbar-menu { width: 100%; justify-content: center; }
-    .navbar-item a { padding: 12px 12px; font-size: 13px; }
-    .navbar-actions { width: 100%; padding: 12px 15px; justify-content: center; }
+    .navbar {
+        flex-direction: column;
+    }
+    
+    .navbar-brand {
+        width: 100%;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .navbar-menu {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .navbar-item a {
+        padding: 12px 12px;
+        font-size: 13px;
+    }
+    
+    .navbar-actions {
+        width: 100%;
+        padding: 12px 15px;
+        justify-content: center;
+    }
 }
 
-body { background: linear-gradient(180deg,#fffefa 0%, #f6f9ff 100%); }
-table[width="700"] { max-width:920px; margin:18px auto; background:linear-gradient(180deg,#ffffff,#fffafa); border-radius:10px; box-shadow:0 10px 30px rgba(15,23,42,0.08); }
+/* Page Specific CSS */
+.container { max-width: 700px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 10px; }
+h2 { color: #d6336c; font-family: 'Fredoka', sans-serif; }
+.contact-info { margin-top: 20px; padding: 20px; background: #f9f9f9; border-radius: 8px; }
+img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max-width:552px;width:100%;height:auto}
 </style>
-<script>
-// Ensure navbar sits below banner image on all pages
-document.addEventListener('DOMContentLoaded', function(){
-    try {
-        var nav = document.querySelector('nav.navbar');
-        var bannerImg = document.querySelector('img[src="/images/SewingMadeSimpleForKidsBanner.png"]');
-        if (nav && bannerImg && bannerImg.parentNode) {
-            bannerImg.parentNode.insertBefore(nav, bannerImg.nextSibling);
-        }
-    } catch(e) { /* no-op */ }
-});
-</script>
 </head>
-<body bgcolor="#ffffff">
+<body>
+<div style="max-width: 700px; margin: 0 auto 20px; text-align: center;"><img src="/images/SewingMadeSimpleForKidsBanner.png" style="max-width: 100%;" alt="Sewing Made Simple for Kids Banner"></div>
 
-<table border="0" cellspacing="0" cellpadding="0" width="700">
-<tr>
-<td colspan="16"><img src="/images/SewingMadeSimpleForKidsBanner.png" width="552" height="100" alt="Sewing Made Simple For Kids Banner"></td>
-<td rowspan="2" colspan="4"></td>
-<td></td>
-</tr>
-<tr>
-<td colspan="16"><img src="/images/summer_camp.gif" width="552" height="52" alt=""></td>
-<td><img src="/images/spacer.gif" width="1" height="52" alt=""></td>
-</tr>
-
-<!-- Navigation Bar (will be moved under banner by script if needed) -->
-<tr>
-  <td colspan="18" align="center" style="background:transparent;">
-    <nav class="navbar" role="navigation" aria-label="Main">
-      <ul class="navbar-menu">
+<nav class="navbar" role="navigation" aria-label="Main">
+    <ul class="navbar-menu">
         <li class="navbar-item"><a href="/">Home</a></li>
         <li class="navbar-item"><a href="/campinfo">Camp Info</a></li>
         <li class="navbar-item"><a href="/campschedule">Schedule</a></li>
         <li class="navbar-item"><a href="/registrations">Registration</a></li>
         <li class="navbar-item"><a href="/contactus">Contact</a></li>
-      </ul>
-      <div class="navbar-actions">
-        <% if (!user) { %>
-          <a href="/login" class="btn-login">Login</a>
-        <% } else { %>
-          <% if (user.is_admin) { %>
+    </ul>
+    <div class="navbar-actions">
+        <% if (user) { %>
             <a href="/admin" class="btn-admin">Admin</a>
-          <% } %>
-          <a href="/logout" class="btn-logout">Logout</a>
+            <a href="/logout" class="btn-logout">Logout</a>
+        <% } else { %>
+            <a href="/login" class="btn-login">Login</a>
         <% } %>
-      </div>
-    </nav>
-  </td>
-</tr>
+    </div>
+</nav>
 
-<tr>
-<td colspan="18"></td>
-<td></td>
-</tr>
-
-<tr>
-<td bgcolor="#ffffff" valign="top" colspan="18">
-<p class="style13">Contact Us</p>
-<p class="style14">We would love to hear from you! Whether you have questions about the camp, registration, or special requests, please fill out the form below.</p>
-
-<form action="/contactus" method="POST">
-  <table border="0" cellspacing="5" cellpadding="5">
-    <tr>
-      <td class="style14">Name:</td>
-      <td><input type="text" name="name" required></td>
-    </tr>
-    <tr>
-      <td class="style14">Email:</td>
-      <td><input type="email" name="email" required></td>
-    </tr>
-    <tr>
-      <td class="style14">Message:</td>
-      <td><textarea name="message" rows="5" cols="40" required></textarea></td>
-    </tr>
-    <tr>
-      <td colspan="2" align="center"><input type="submit" value="Send Message"></td>
-    </tr>
-  </table>
-</form>
-
-<p class="style14">You can also reach us by phone at (555) 123-4567 or email at info@sewingcamp.com.</p>
-</td>
-<td></td>
-</tr>
-
-<tr>
-<td colspan="2"><a href="/registrations">Register</a></td>
-<td rowspan="5"></td>
-<td colspan="17" rowspan="2" align="left" valign="middle" bgcolor="#ffffff">
-<p class="style13">Our Commitment</p>
-<p class="style14">We value your feedback and questions. Our team will respond promptly to ensure all inquiries are addressed. Your experience at camp matters to us!</p>
-<!-- sewing needle image removed (file not present) -->
-</td>
-<td></td>
-</tr>
-
-<tr>
-<td rowspan="4" colspan="2"></td>
-<td></td>
-</tr>
-
-<tr>
-<td rowspan="2" colspan="17"></td>
-<td></td>
-</tr>
-
-<tr>
-<td></td>
-</tr>
-
-<tr>
-<td></td>
-<td></td>
-<td colspan="2"></td>
-<td></td>
-<td></td>
-<td colspan="2"></td>
-<td></td>
-<td colspan="2"></td>
-<td></td>
-<td colspan="3"></td>
-<td colspan="2"></td>
-<td></td>
-</tr>
-</table>
-
+<div class="container">
+    <h2>Contact Us</h2>
+    <p>If you have any questions, please don't hesitate to contact me through email or phone.</p>
+    <div class="contact-info">
+        <p><strong>Email:</strong> jensafsten@gmail.com</p>
+        <p><strong>Phone:</strong> (301)-514-3887</p>
+    </div>
+</div>
 </body>
 </html>
-
-<!-- End of contactus.ejs -->

@@ -1,16 +1,26 @@
+<!--Garrett Safsten, Will Knudson, Willard Richards, and Logan Johnson
+This view contain the registration information for participants.-->
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Registration - Sewing Camp</title>
+<title>Registrations - Sewing Camp</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+
+<!-- STYLE: Registration information page styling (navbar, content container, and typography) -->
 
 <style>
-.style1 {font-family: Verdana, Arial, Helvetica, sans-serif;}
-.style14 {font-family: Arial, Helvetica, sans-serif;}
-.style13 {font-family: 'Lucida Handwriting', 'Comic Sans MS', Arial, sans-serif; font-weight: 700; color: #d6336c; font-style: normal; font-size: 20px;}
-
-/* Base page */
-body {background: linear-gradient(180deg, #fffefa 0%, #f6f9ff 100%); color: #222; font-family: Arial, Helvetica, sans-serif;}
+/* Unified theme: professional + fun */
+body {
+    background: linear-gradient(180deg,#fffefa 0%, #f6f9ff 100%);
+    font-family: 'Nunito', Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    color: #222;
+}
 
 /* Navigation Bar Styles */
 .navbar {
@@ -151,41 +161,31 @@ body {background: linear-gradient(180deg, #fffefa 0%, #f6f9ff 100%); color: #222
         justify-content: center;
     }
 }
-
-table[width="700"] {max-width:900px; margin:20px auto; background: linear-gradient(180deg,#ffffff,#fffafa); border-radius:10px; box-shadow:0 6px 24px rgba(0,0,0,0.12); overflow:hidden;}
-
+.style13 {font-family: 'Lucida Handwriting', 'Comic Sans MS', Arial, sans-serif; font-weight: 700; color: #d6336c; font-style: normal; font-size: 20px;}
+table[width="700"] {padding: 25px; margin:0 auto}
 .content {padding: 20px 30px; line-height: 1.6;}
 .content h2 {color: #2a3d66; margin-top: 20px; margin-bottom: 10px;}
 .content p {color: #333; margin-bottom: 12px;}
-.content ul {margin-left: 30px; margin-bottom: 15px;}
+.content ol { margin-left: 20px; margin-bottom: 15px; padding-left: 20px;}
+.content ul {margin-left: 20px; margin-bottom: 15px; padding-left: 20px;}
 .content li {margin-bottom: 8px; color: #333;}
 .highlight {color: #d6336c; font-weight: bold;}
 .btn-register {display: inline-block; background: linear-gradient(180deg, #ff8fab, #d6336c); color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 15px; box-shadow: 0 6px 14px rgba(214,51,108,0.24);}
 .btn-register:hover {filter: brightness(0.98); transform: translateY(-1px);}
 
 @media (max-width:700px){
-  table[width="700"] {margin:8px}
-  .content {padding: 15px 20px;}
+    table[width="700"] {margin:8px}
+    .content {padding: 15px 20px;}
 }
+img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max-width:552px;width:100%;height:auto}
 </style>
-<script>
-// Ensure navbar sits below banner image on all pages
-document.addEventListener('DOMContentLoaded', function(){
-        try {
-            var nav = document.querySelector('nav.navbar');
-            var bannerImg = document.querySelector('img[src="/images/SewingMadeSimpleForKidsBanner.png"]');
-            if (nav && bannerImg && bannerImg.parentNode) {
-                bannerImg.parentNode.insertBefore(nav, bannerImg.nextSibling);
-            }
-    } catch(e) { /* no-op */ }
-});
-</script>
+
 </head>
-<body bgcolor="#ffffff">
+<body>
 
 <table border="0" cellspacing="0" cellpadding="0" width="700">
 <tr>
-<td colspan="16"><img src="/images/SewingMadeSimpleForKidsBanner.png" width="552" height="100" alt="Sewing Made Simple For Kids Banner"></td>
+<td colspan="16"><img src="/images/SewingMadeSimpleForKidsBanner.png" width="552" height="100" alt="Sewing Made Simple for Kids Banner"></td>
 <td rowspan="2" colspan="4"></td>
 <td></td>
 </tr>
@@ -193,9 +193,14 @@ document.addEventListener('DOMContentLoaded', function(){
 <td colspan="16"></td>
 <td></td>
 </tr>
+
+<tr>
+<td colspan="18"></td>
+<td></td>
+</tr>
 </table>
 
-<!-- Navigation Bar -->
+<!-- NAVIGATION: consistent top navigation used across all public pages -->
 <nav class="navbar" role="navigation" aria-label="Main">
     <ul class="navbar-menu">
         <li class="navbar-item"><a href="/">Home</a></li>
@@ -205,98 +210,59 @@ document.addEventListener('DOMContentLoaded', function(){
         <li class="navbar-item"><a href="/contactus">Contact</a></li>
     </ul>
     <div class="navbar-actions">
-        <% if (!user) { %>
-            <a href="/login" class="btn-login">Login</a>
-        <% } else { %>
-            <% if (user.is_admin) { %>
-                <a href="/admin" class="btn-admin">Admin</a>
-            <% } %>
+        <% if (user) { %>
+            <a href="/admin" class="btn-admin">Admin</a>
             <a href="/logout" class="btn-logout">Logout</a>
+        <% } else { %>
+            <a href="/login" class="btn-login">Login</a>
         <% } %>
     </div>
 </nav>
 
 <table border="0" cellspacing="0" cellpadding="0" width="700">
-<tr>
-<td bgcolor="#ffffff" valign="top" colspan="18">
-<div class="content">
-  <p class="style13">Registration</p>
+    <tr>
+        <td bgcolor="#ffffff" valign="top" colspan="18">
+            <!-- CONTENT: Public-facing registration information, steps, payment and refund policy -->
+            <div class="content">
+                <p class="style13">Registration</p>
 
-  <p><span class="highlight">Don't wait long to register, spots are filling up fast!</span></p>
+                <p><span class="highlight">Don't wait long to register, spots are filling up fast!</span></p>
 
-  <p>We have a registration process that we follow to ensure a spot for your child:</p>
+                <p>We have a registration process that we follow to ensure a spot for your child:</p>
 
-  <h2>Registration Steps:</h2>
-  <ol>
-    <li><strong>Choose your preferred week(s)</strong> (you may want to choose a 1st and 2nd choice)</li>
-    <li><strong>Email me</strong> (BEFORE sending in your registration and check) so I can pencil you in for that week.</li>
-    <li><strong>Fill out the online registration form</strong> here: <a href="/register" class="highlight">ONLINE REGISTRATION</a></li>
-  </ol>
+                <h2>Registration Steps:</h2>
+                <ol>
+                    <li><strong>Choose your preferred week(s)</strong> (you may want to choose a 1st and 2nd choice)</li>
+                    <li><strong>Email me</strong> (BEFORE sending in your registration and check) so I can pencil you in for that week.</li>
+                    <li><strong>Fill out the online registration form</strong> here: <a href="/register" class="highlight">ONLINE REGISTRATION</a></li>
+                </ol>
 
-  <h2>Payment ($125)</h2>
-  <p>Payment ($125) can be made through one of the following methods:</p>
-  <ul>
-    <li><strong>Venmo:</strong> @Csaf16 (please don't send as a business payment, I am charged a fee)</li>
-    <li><strong>Check:</strong> Send your check payable to Jennifer Safsten to the following address:
-      <div style="margin-left: 20px; margin-top: 8px; font-style: italic;">
-        Jennifer Safsten<br>
-        13485 Four Seasons Ct<br>
-        Mt. Airy, MD 21771
-      </div>
-    </li>
-  </ul>
+                <h2>Payment ($125)</h2>
+                <p>Payment ($125) can be made through one of the following methods:</p>
+                <ul>
+                    <li><strong>Venmo:</strong> @Csaf16 (please don't send as a business payment, I am charged a fee)</li>
+                    <li><strong>Check:</strong> Send your check payable to Jennifer Safsten to the following address:
+                        <div style="margin-left: 20px; margin-top: 8px; font-style: italic;">
+                            Jennifer Safsten<br>
+                            13485 Four Seasons Ct<br>
+                            Mt. Airy, MD 21771
+                        </div>
+                    </li>
+                </ul>
 
-  <p>Once your payment is received, this will guarantee your spot for that week.</p>
+                <p>Once your payment is received, this will guarantee your spot for that week.</p>
 
-  <p><strong>Note:</strong> Payments MUST be received within 1 week of reserving a spot (unless other arrangements are made). If not received within one week, the spot will become available to other participants.</p>
+                <p><strong>Note:</strong> Payments MUST be received within 1 week of reserving a spot (unless other arrangements are made). If not received within one week, the spot will become available to other participants.</p>
 
-  <h2>Refund Policy</h2>
-  <p>There are NO refunds, deductions, or credits granted for any missed class or camp. However, we offer a generous make-up policy. Make-up classes are available for any class missed due to illness.</p>
+                <h2>Refund Policy</h2>
+                <p>There are NO refunds, deductions, or credits granted for any missed class or camp. However, we offer a generous make-up policy. Make-up classes are available for any class missed due to illness.</p>
 
-  <p style="text-align: center;">
-    <a href="/register" class="btn-register">Fill Out Registration Form</a>
-  </p>
-</div>
-</td>
-<td></td>
-</tr>
-
-<tr>
-<td colspan="2"></td>
-<td rowspan="5"></td>
-<td colspan="17" rowspan="2" align="left" valign="middle" bgcolor="#ffffff">
-</td>
-<td></td>
-</tr>
-
-<tr>
-<td rowspan="4" colspan="2"></td>
-<td></td>
-</tr>
-
-<tr>
-<td rowspan="2" colspan="17"></td>
-<td></td>
-</tr>
-
-<tr>
-<td></td>
-</tr>
-
-<tr>
-<td></td>
-<td></td>
-<td colspan="2"></td>
-<td></td>
-<td></td>
-<td colspan="2"></td>
-<td></td>
-<td colspan="2"></td>
-<td></td>
-<td colspan="3"></td>
-<td colspan="2"></td>
-<td></td>
-</tr>
+                <p style="text-align: center;">
+                    <a href="/register" class="btn-register">Fill Out Registration Form</a>
+                </p>
+            </div>
+        </td>
+    </tr>
 </table>
 
 </body>
