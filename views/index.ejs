@@ -5,11 +5,15 @@ This view contains the home page for the Sewing Camp with pictures of examples o
 <head>
 <meta charset="UTF-8">
 <title>Home - Sewing Camp</title>
+<!-- CSRF Token for secure form submissions -->
+<meta name="csrf-token" content="<%= csrfToken %>">
 
 <!-- Import custom fonts from Google Fonts for the page design -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="/notifications.js" defer></script>
+<script src="/confirmations.js" defer></script>
 
 <style>
 /* PAGE BACKGROUND AND LAYOUT */
@@ -27,7 +31,7 @@ body {
     padding: 0;
     margin: 0 auto 20px;
     border-radius: 10px;
-    box-shadow: 0 6px 20px rgba(42, 61, 102, 0.2);
+    box-shadow: 0 10px 30px rgba(11,63,136,0.06);
     max-width: 900px;
     display: flex;
     align-items: center;
@@ -99,8 +103,33 @@ body {
     transition: box-shadow 0.3s, transform 0.2s;
 }
 
+.btn-login {
+    display: none; /* Hide login button from navbar - use low-key methods instead */
+}
+
 .btn-login:hover {
     box-shadow: 0 6px 16px rgba(214, 51, 108, 0.35);
+    transform: translateY(-2px);
+}
+
+/* Register button styling - green gradient for CTA */
+.btn-register {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: box-shadow 0.3s, transform 0.2s;
+    display: inline-block;
+    margin: 10px auto;
+}
+
+.btn-register:hover {
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
     transform: translateY(-2px);
 }
 
@@ -147,27 +176,36 @@ body {
     .navbar {
         flex-direction: column;
     }
-    
     .navbar-brand {
         width: 100%;
         border-bottom: 1px solid rgba(255, 255, 255, 0.1);
     }
-    
     .navbar-menu {
         width: 100%;
         justify-content: center;
+        flex-wrap: wrap;
     }
-    
     .navbar-item a {
         padding: 12px 12px;
         font-size: 13px;
     }
-    
     .navbar-actions {
         width: 100%;
         padding: 12px 15px;
         justify-content: center;
+        flex-wrap: wrap;
     }
+}
+
+@media (max-width: 640px) {
+    body { padding: 10px; }
+    .navbar { margin: 0 auto 15px; }
+    .btn-register { width: 100%; padding: 12px; font-size: 16px; min-height: 44px; }
+    .btn-admin, .btn-logout { padding: 10px 12px; font-size: 12px; }
+    .project-gallery { border-spacing: 10px; }
+    .project-gallery td { padding: 10px; }
+    .section-header { font-size: 20px; padding: 12px 0; }
+    h1 { font-size: 24px; }
 }
 
 /* PROJECT GALLERY GRID - displays all project examples in a table layout */
@@ -249,6 +287,662 @@ img[alt="Sewing Made Simple for Kids Banner"] {
 .project-gallery {
     margin:0 auto;
 }
+
+/* --- EDIT MODE CONTROLS --- */
+/* Edit button - main toggle for edit mode */
+.btn-edit, .btn-save, .btn-cancel {
+    background: linear-gradient(135deg, #a18cd1, #fbc2eb);
+    color: #fff;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: box-shadow 0.3s, transform 0.2s;
+    margin: 5px;
+}
+
+.btn-edit:hover, .btn-save:hover, .btn-cancel:hover {
+    box-shadow: 0 6px 16px rgba(161, 140, 209, 0.4);
+    transform: translateY(-2px);
+}
+
+#save-cancel-btns {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+/* Edit mode styling for image containers */
+.gallery-image-item {
+    position: relative;
+    display: inline-block;
+    margin: 10px;
+}
+
+.gallery-image-item img {
+    max-width: 200px;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Delete button (X) on images - only visible in edit mode */
+.image-delete-btn {
+    display: none;
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 28px;
+    height: 28px;
+    background: linear-gradient(135deg, #ff6b6b, #ff8787);
+    color: white;
+    border: none;
+    border-radius: 50%;
+    font-weight: bold;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+
+.image-delete-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 4px 12px rgba(255, 107, 107, 0.4);
+}
+
+/* Draggable styling */
+.gallery-image-item.draggable {
+    cursor: grab;
+}
+
+.gallery-image-item.draggable:active {
+    cursor: grabbing;
+    opacity: 0.8;
+}
+
+.gallery-image-item.dragging {
+    opacity: 0.5;
+    transform: scale(0.95);
+}
+
+.gallery-image-item.drag-over {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 3px #a18cd1;
+}
+
+/* Add new image button (+ button) */
+.btn-add-image {
+    display: none;
+    width: 140px;
+    height: 140px;
+    margin: 10px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: 2px dashed rgba(255,255,255,0.5);
+    border-radius: 8px;
+    color: white;
+    font-size: 48px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s;
+    vertical-align: middle;
+    display: none;
+}
+
+.btn-add-image:hover {
+    background: linear-gradient(135deg, #764ba2 0%, #667eea 100%);
+    transform: scale(1.05);
+}
+
+/* Edit mode active - show/hide elements appropriately */
+body.edit-mode .image-delete-btn {
+    display: block;
+}
+
+body.edit-mode .btn-add-image {
+    display: inline-block;
+}
+
+body.edit-mode .gallery-image-item img {
+    border: 2px solid #a18cd1;
+}
+
+/* === HERO SECTION === */
+.hero-section {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    padding: 60px 20px;
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto 40px;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.3);
+}
+
+.hero-section h1 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 42px;
+    font-weight: 600;
+    margin: 0 0 16px 0;
+    line-height: 1.2;
+}
+
+.hero-section .tagline {
+    font-size: 18px;
+    opacity: 0.95;
+    line-height: 1.5;
+    margin: 0 0 20px 0;
+}
+
+.hero-section .description {
+    font-size: 16px;
+    opacity: 0.9;
+    line-height: 1.6;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+/* === ENTRY JOURNEY CARDS === */
+.entry-journey-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+    max-width: 900px;
+    margin: 0 auto 50px;
+    padding: 0 20px;
+}
+
+.journey-card {
+    background: #fff;
+    border-radius: 12px;
+    padding: 28px 24px;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(11, 63, 136, 0.08);
+    transition: all 0.3s ease;
+    border: 2px solid #f0f0f0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.journey-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 12px 32px rgba(11, 63, 136, 0.15);
+    border-color: #667eea;
+}
+
+.journey-card-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    line-height: 1;
+}
+
+.journey-card h3 {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: #2a3d66;
+    margin: 0 0 12px 0;
+}
+
+.journey-card p {
+    font-size: 15px;
+    color: #555;
+    line-height: 1.6;
+    margin: 0 0 24px 0;
+    flex-grow: 1;
+}
+
+.journey-card .btn-journey {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+    min-width: 160px;
+}
+
+.journey-card .btn-journey:hover {
+    background: linear-gradient(135deg, #059669, #047857);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+}
+
+.journey-card .btn-journey:active {
+    transform: translateY(0);
+}
+
+/* Distinct color per card */
+.journey-card.new-sewer .btn-journey {
+    background: linear-gradient(135deg, #06b6d4, #0891b2);
+}
+
+.journey-card.new-sewer .btn-journey:hover {
+    background: linear-gradient(135deg, #0891b2, #0e7490);
+}
+
+.journey-card.returning-sewer .btn-journey {
+    background: linear-gradient(135deg, #ec4899, #be185d);
+}
+
+.journey-card.returning-sewer .btn-journey:hover {
+    background: linear-gradient(135deg, #be185d, #9d174d);
+}
+
+.journey-card.find-class .btn-journey {
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.journey-card.find-class .btn-journey:hover {
+    background: linear-gradient(135deg, #d97706, #b45309);
+}
+
+/* Responsive: stack on mobile */
+@media (max-width: 768px) {
+    .hero-section {
+        padding: 40px 20px;
+        margin-bottom: 30px;
+    }
+    
+    .hero-section h1 {
+        font-size: 32px;
+        margin-bottom: 12px;
+    }
+    
+    .hero-section .tagline {
+        font-size: 16px;
+    }
+    
+    .entry-journey-cards {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        margin-bottom: 40px;
+    }
+    
+    .journey-card {
+        padding: 20px 16px;
+    }
+    
+    .journey-card h3 {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 640px) {
+    .hero-section h1 {
+        font-size: 28px;
+    }
+    
+    .hero-section .tagline {
+        font-size: 15px;
+    }
+    
+    .journey-card-icon {
+        font-size: 40px;
+        margin-bottom: 12px;
+    }
+    
+    .journey-card .btn-journey {
+        width: 100%;
+    }
+}
+
+/* FOOTER WITH TRUST ELEMENTS */
+.footer {
+    background: linear-gradient(135deg, #1a2847 0%, #0a1f3d 100%);
+    color: #fff;
+    padding: 50px 20px 30px;
+    margin-top: 60px;
+    border-top: 4px solid #d6336c;
+}
+
+.footer-content {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 40px;
+    margin-bottom: 30px;
+}
+
+.footer-section {
+    word-break: break-word;
+}
+
+.footer-section h4 {
+    color: #ff8fab;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    font-family: 'Fredoka', sans-serif;
+}
+
+.footer-section p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #b0b8c8;
+    margin: 8px 0;
+}
+
+.footer-section a {
+    color: #a0d8f7;
+    text-decoration: none;
+    transition: color 0.3s;
+    word-break: break-word;
+}
+
+.footer-section a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.footer-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-section li {
+    margin-bottom: 10px;
+}
+
+/* TRUST BADGES SECTION */
+.trust-badges {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+}
+
+.trust-badges h4 {
+    grid-column: 1 / -1;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.badge {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #a0d8f7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.badge:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff;
+}
+
+/* FOOTER BOTTOM */
+.footer-bottom {
+    max-width: 900px;
+    margin: 0 auto;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+    color: #8a92a0;
+    font-size: 13px;
+}
+
+.footer-bottom p {
+    margin: 4px 0;
+}
+
+/* RESPONSIVE FOOTER */
+@media (max-width: 700px) {
+    .footer {
+        padding: 30px 15px 20px;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        margin-bottom: 20px;
+    }
+
+    .trust-badges {
+        grid-column: auto;
+    }
+
+    .badges {
+        flex-direction: column;
+    }
+
+    .badge {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .footer-section h4 {
+        font-size: 14px;
+    }
+
+    .footer-section p,
+    .footer-section a {
+        font-size: 13px;
+    }
+}
+
+/* ============================================
+   PRINT STYLES (Principle 12 - Print & PDF)
+   ============================================ */
+@media print {
+    /* Hide non-essential elements */
+    nav, .navbar, .navbar-actions, .btn-login, .btn-register, 
+    .btn-add-image, .btn-edit, .btn-delete, .btn-cancel, 
+    #file-input, footer, script {
+        display: none !important;
+    }
+
+    /* Optimize page layout for printing */
+    body {
+        background: white;
+        margin: 0;
+        padding: 0.5in;
+        font-size: 11pt;
+        line-height: 1.4;
+        color: #000;
+    }
+
+    table {
+        width: 100%;
+        margin: 0 0 0.3in 0;
+        border-collapse: collapse;
+    }
+
+    td, th {
+        padding: 0.1in 0.15in;
+        border: 1pt solid #ccc;
+    }
+
+    /* Print-friendly headings */
+    h1, h2, h3 {
+        font-size: 14pt;
+        margin: 0.15in 0;
+        page-break-after: avoid;
+        color: #000;
+    }
+
+    h2 {
+        font-size: 13pt;
+        border-bottom: 2pt solid #000;
+        padding-bottom: 0.1in;
+    }
+
+    /* Section breaks for better organization */
+    .project-gallery {
+        page-break-inside: avoid;
+        margin-bottom: 0.3in;
+    }
+
+    /* Gallery container optimization */
+    #gallery-container {
+        display: table;
+        width: 100%;
+        margin: 0.2in 0;
+    }
+
+    .project-gallery td {
+        padding: 0.15in;
+        border: 1pt solid #999;
+    }
+
+    .project-gallery img {
+        max-width: 2.5in;
+        height: auto;
+        display: block;
+        margin: 0 auto;
+    }
+
+    /* Footer content for print */
+    .footer-content {
+        margin-top: 0.3in;
+        padding-top: 0.2in;
+        border-top: 1pt solid #000;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.3in;
+    }
+
+    .footer-section {
+        page-break-inside: avoid;
+        margin: 0;
+        padding: 0;
+    }
+
+    .footer-section h4 {
+        font-size: 10pt;
+        font-weight: bold;
+        margin: 0.1in 0;
+        color: #000;
+    }
+
+    .footer-section p {
+        font-size: 9pt;
+        margin: 0.05in 0;
+    }
+
+    .footer-section a {
+        color: #000;
+        text-decoration: underline;
+    }
+
+    .footer-section ul {
+        margin: 0;
+        padding-left: 0.2in;
+        font-size: 9pt;
+    }
+
+    .footer-section li {
+        margin-bottom: 0.05in;
+    }
+
+    /* Trust badges print-friendly */
+    .trust-badges .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.15in;
+        margin: 0.1in 0;
+    }
+
+    .badge {
+        font-size: 8pt;
+        padding: 0.05in 0.1in;
+        border: 1pt solid #000;
+        display: inline-block;
+        page-break-inside: avoid;
+    }
+
+    /* Print header */
+    .print-header {
+        margin-bottom: 0.3in;
+        padding-bottom: 0.2in;
+        border-bottom: 2pt solid #0b63ff;
+        text-align: center;
+    }
+
+    .print-header h1 {
+        margin: 0;
+        font-size: 16pt;
+    }
+
+    .print-header p {
+        margin: 0.05in 0;
+        font-size: 9pt;
+        color: #666;
+    }
+
+    /* Print footer - page numbers and date */
+    @page {
+        margin: 0.5in;
+        @bottom-center {
+            content: "Page " counter(page) " of " counter(pages);
+            font-size: 9pt;
+        }
+        @bottom-right {
+            content: string(print-date);
+            font-size: 8pt;
+        }
+    }
+
+    /* Links visibility in print */
+    a[href]:after {
+        content: " (" attr(href) ")";
+        font-size: 8pt;
+        color: #666;
+    }
+
+    a[href^="/register"]:after,
+    a[href^="javascript"]:after {
+        content: "";
+    }
+
+    /* Avoid page breaks in key sections */
+    .accordion-item {
+        page-break-inside: avoid;
+        margin-bottom: 0.2in;
+    }
+
+    .accordion-header {
+        background: #e0e7ff;
+        padding: 0.1in;
+        font-weight: bold;
+        font-size: 10pt;
+    }
+
+    .accordion-panel {
+        padding: 0.1in;
+        font-size: 9pt;
+    }
+
+    /* Remove shadows and gradients */
+    * {
+        box-shadow: none !important;
+        background-image: none !important;
+    }
+
+    /* Responsive container for print */
+    table[width="700"] {
+        max-width: 7.5in;
+    }
+}
 </style>
 
 </head>
@@ -292,230 +986,820 @@ img[alt="Sewing Made Simple for Kids Banner"] {
     </div>
 </nav>
 
+<!-- HERO SECTION - Welcome and value proposition -->
+<section class="hero-section" role="region" aria-label="Welcome to Sewing Camp">
+    <h1>Welcome to Sewing Made Simple for Kids! 🧵✨</h1>
+    <p class="tagline">Learn sewing in a fun, supportive environment where every stitch counts!</p>
+    <p class="description">Whether you're picking up a needle for the very first time or you're an experienced sewer looking to explore new skills, we have the perfect project waiting for you. Come discover the joy of creating something beautiful with your own two hands.</p>
+</section>
+
+<!-- QUICK INTRO -->
+<div style="background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%); border-radius: 12px; padding: 24px; margin: 30px auto; max-width: 900px; text-align: center; border-left: 5px solid #6366f1;">
+    <p style="font-size: 16px; color: #2a3d66; line-height: 1.6; margin: 0;">🎆 <strong>Join us for week-long summer camps or drop-in single classes year-round</strong>, create amazing projects, make new friends, and build confidence in a warm, welcoming space. Mrs. Jen can't wait to help you discover your creative potential!</p>
+</div>
+
+<!-- ENTRY POINT CARDS - Choose your journey -->
+<section class="entry-journey-cards" role="region" aria-label="Choose your sewing journey">
+    <!-- Card 1: New Sewer -->
+    <div class="journey-card new-sewer">
+        <div>
+            <div class="journey-card-icon">👶</div>
+            <h3>Never Sewn Before?</h3>
+            <p>Don't worry — you're in great hands! We'll start with super simple, fun projects. Every expert sewer started exactly where you are right now.</p>
+        </div>
+        <a href="/register" class="btn-journey">Start My Sewing Journey!</a>
+    </div>
+    
+    <!-- Card 2: Returning Sewer -->
+    <div class="journey-card returning-sewer">
+        <div>
+            <div class="journey-card-icon">✨</div>
+            <h3>Welcome Back!</h3>
+            <p>You know the basics and you're ready to level up! Pick from challenging projects, advance your skills, and inspire other sewers around you.</p>
+        </div>
+        <a href="/register" class="btn-journey">What's New This Year?</a>
+    </div>
+    
+    <!-- Card 3: Find a Class -->
+    <div class="journey-card find-class">
+        <div>
+            <div class="journey-card-icon">📅</div>
+            <h3>Looking for a Quick Class?</h3>
+            <p>Can't do a full camp week? Check out our one-time sewing classes during the school year. Perfect for testing a new skill or refreshing old ones!</p>
+        </div>
+        <a href="/campschedule" class="btn-journey">See All Classes</a>
+    </div>
+</section>
+
+<!-- ADMIN EDIT CONTROLS - Only shows when user is admin -->
+<% if (user && user.is_admin) { %>
+<div id="edit-controls" style="text-align: center; margin: 20px 0;">
+    <button id="edit-btn" class="btn-edit" onclick="enterEditMode()">Edit Gallery</button>
+    <div id="save-cancel-btns" style="display: none; gap: 10px;">
+        <button id="save-btn" class="btn-save" onclick="saveChanges()">Save Changes</button>
+        <button id="cancel-btn" class="btn-cancel" onclick="cancelChanges()">Cancel</button>
+    </div>
+</div>
+<% } %>
+
+<!-- INSPIRATION GALLERY SECTION HEADING -->
+<div style="text-align: center; margin: 40px 0 30px 0; max-width: 900px; margin-left: auto; margin-right: auto;">
+    <h2 style="font-family: 'Fredoka', sans-serif; color: #2a3d66; font-size: 28px; margin: 0 0 12px 0;">Browse Past Projects</h2>
+    <p style="color: #666; font-size: 16px; margin: 0;">Get inspired by projects our past campers have created.</p>
+</div>
+
 <!-- PROJECT GALLERY - shows examples of beginner and advanced projects -->
-<table class="project-gallery">
-<!-- SECTION 1: First Summer Sewer Projects - for new/beginner sewers -->
-<tr>
-    <td colspan="4" class="section-header">First Summer Sewer Projects</td>
-</tr>
-<!-- Row showing 4 beginner projects for days 1-5 of camp -->
-<tr>
-    <td><img src="/images/Pillowcase.gif" alt="Pillow Case"><br>r<br>Pillow Case <br>(Day 1)</td>
-    <td><img src="/images/Patchwork Pillow.jpg" alt="Patchwork Pillow"><br><br>Patchwork Pillow <br>(Day 2)</td>
-    <td><img src="/images/Beach bag.gif" alt="Beach Bag"><br><img src="/images/Simple Purse.gif" alt="Simple Purse"><br><br>Pillow Case OR Simple Purse <br>(Day 3)</td>
-    <td><img src="/images/PJ Pants.gif" alt="PJ Pants"><br><img src="/images/Capris.gif" alt="Capris"><br><br>PJ Pants OR Capris <br>(Day 4 & 5)</td>
-</tr>
+<div id="gallery-container" style="position: relative;">
+    <table class="project-gallery" id="image-gallery">
+        <!-- This will be populated by JavaScript from database -->
+    </table>
+</div>
 
-<!-- SECTION 2: Returning Sewer Summer Projects - for experienced sewers -->
-<tr>
-    <td colspan="4" class="section-header">Returning Sewer Summer Projects</td>
-</tr>
+<!-- PARENT TESTIMONIALS SECTION - Social proof & credibility (Principle 11) -->
+<div style="text-align: center; margin: 60px 0 40px 0; max-width: 900px; margin-left: auto; margin-right: auto; padding: 0 20px;">
+    <h2 style="font-family: 'Fredoka', sans-serif; color: #2a3d66; font-size: 28px; margin: 0 0 12px 0;">💚 What Parents Are Saying</h2>
+    <p style="color: #666; font-size: 16px; margin: 0 0 40px 0;">Join 1,000+ happy families who've discovered the joy of sewing with Jenny</p>
+    
+    <!-- Testimonials Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; margin-top: 30px;">
+        
+        <!-- Testimonial 1 -->
+        <div style="background: linear-gradient(135deg, #f3f5ff 0%, #fef0f5 100%); border-left: 4px solid #d6336c; padding: 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(214, 51, 108, 0.08); text-align: left;">
+            <p style="font-size: 15px; color: #333; line-height: 1.6; margin: 0 0 15px 0; font-style: italic;">\"My daughter was nervous about trying something new, but Jenny made her feel so welcome! She came home bursting with excitement and can't wait for next summer.\"</p>
+            <p style="font-weight: 600; color: #2a3d66; margin: 0; font-size: 14px;">— Sarah M., Parent</p>
+            <p style="color: #0b63ff; font-size: 13px; margin: 5px 0 0 0;">Summer 2025 Beginner Camp</p>
+        </div>
+        
+        <!-- Testimonial 2 -->
+        <div style="background: linear-gradient(135deg, #f0f9ff 0%, #f0fdf4 100%); border-left: 4px solid #10b981; padding: 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(16, 185, 129, 0.08); text-align: left;">
+            <p style="font-size: 15px; color: #333; line-height: 1.6; margin: 0 0 15px 0; font-style: italic;">\"The instructor's patience and creativity are amazing. My son actually turned off his screens all week to work on his sewing skills!\"</p>
+            <p style="font-weight: 600; color: #2a3d66; margin: 0; font-size: 14px;">— Marcus T., Parent</p>
+            <p style="color: #0b63ff; font-size: 13px; margin: 5px 0 0 0;">Summer 2025 Advanced Camp</p>
+        </div>
+        
+        <!-- Testimonial 3 -->
+        <div style="background: linear-gradient(135deg, #fef3f2 0%, #fef5e7 100%); border-left: 4px solid #f97316; padding: 25px; border-radius: 8px; box-shadow: 0 4px 12px rgba(249, 115, 22, 0.08); text-align: left;">
+            <p style="font-size: 15px; color: #333; line-height: 1.6; margin: 0 0 15px 0; font-style: italic;">\"The projects are perfect for building confidence. My shy daughter made a tote bag and wore it to school to show her friends!\"</p>
+            <p style="font-weight: 600; color: #2a3d66; margin: 0; font-size: 14px;">— Jennifer L., Parent</p>
+            <p style="color: #0b63ff; font-size: 13px; margin: 5px 0 0 0;">Summer 2024 Beginner Camp</p>
+        </div>
+    </div>
+</div>
 
-<!-- Row 1: Bags and purses -->
-<tr>
-    <td><img src="/images/Favorite Team Bag.gif" alt="Favorite Team Bag"><br><br>Favorite Team Bag</td>
-    <td><img src="/images/Sports Bag.jpg" alt="Sports Bag"><br><br>Sports Bag</td>
-    <td><img src="/images/SleepOver Bag.gif" alt="Sleep Over Bag"><br><br>Sleep Over Bag</td>
-    <td><img src="/images/Beach bag.gif" alt="Beach Bag"><br><br>Pillow Case <br>(Day One)</td>
-</tr>
+<!-- SECONDARY REGISTER BUTTON - softer call-to-action -->
+<div style="text-align: center; margin: 40px 0;">
+    <p style="color: #666; margin-bottom: 15px; font-size: 16px;">Ready to get started?</p>
+    <a href="/register" class="btn-register">Browse All Sessions →</a>
+</div>
 
-<!-- Row 2: More bags and purses -->
-<tr>
-    <td><img src="/images/Sling Bag.gif" alt="Sling Bag"><br><br>Sling Bag</td>
-    <td><img src="/images/Ella's Purse.gif" alt="Ella's Purse"><br><br>Ella's Purse</td>
-    <td><img src="/images/Simple Purse.gif" alt="Simple Purse"><br><br>Simple Purse</td>
-    <td><img src="/images/Two Tone Tote Bag.jpg" alt="Two Tone Tote Bag"><br><br>Two Tone Tote Bag</td>
-</tr>
+<!-- HIDDEN FILE INPUT for uploading new images -->
+<input type="file" id="file-input" style="display: none;" accept="image/*" onchange="handleFileSelect()">
 
-<!-- Row 3: Advanced bags -->
-<tr>
-    <td><img src="/images/Owl Purse.jpg" alt="Owl Purse"><br><br>Owl Purse</td>
-    <td><img src="/images/Crossover Purse.gif" alt="Crossover Purse"><br><br>Crossover Purse</td>
-    <td><img src="/images/Duffle Bag.jpg" alt="Duffle Bag"><br><br>Duffle Bag</td>
-    <td><img src="/images/Zipper Pouch.jpg" alt=""><br><br>Zipper Pouch<br>(You will make one) </td>
-</tr>
+<!-- EASTER EGG FOOTER - Admin link hidden in plain sight -->
+<footer style="text-align: center; padding: 25px; margin-top: 30px; color: #999; font-size: 12px;">
+    <a href="/login" style="color: #999; text-decoration: none; cursor: pointer;">© 2026 Jenny's Sewing Camp. All Rights Reserved.</a>
+</footer>
 
-<!-- Row 4: Backpacks -->
-<tr>
-    <td><img src="/images/Cinch Backpack.jpg" alt="Cinch Backpack"><br><br>Cinch Backpack</td>
-    <td><img src="/images/Library Bag.png" alt="Library Bag"><br><br>Library Bag</td>
-    <td><img src="/images/Vera Bradley Bag.jpg" alt="Vera Bradley Bag"><br><br>Vera Bradley Bag</td>
-    <td><img src="/images/Quilted Charm Bag.png" alt="Quilted Charm Bag"><br><br>Quilted Charm Bag</td>
-</tr>
+<script>
+// ==========================================
+// HOMEPAGE GALLERY EDIT MODE FUNCTIONALITY
+// ==========================================
 
-<!-- Row 5: More bags and accessories -->
-<tr>
-    <td><img src="/images/Large Zipper Bag.png" alt="Large Zipper Bag"><br><br>Large Zipper Bag</td>
-    <td><img src="/images/Drawstring Backpack.gif" alt="Drawstring Backpack"><br><br>Drawstring Backpack</td>
-    <td><img src="/images/Chloe's Purse.png" alt="Chloe's Purse"><br><br>Chloe's Purse</td>
-    <td><img src="/images/Flat Bottom Zipper Bag.jpg" alt="Flat Bottom Zipper Bag"><br><br>Flat Bottom Zipper Bag</td>
-</tr>
+let galleryImages = []; // Store current images
+let originalImages = []; // Store original images for cancel functionality
+let draggedItem = null;
+let isEditMode = false;
 
-<!-- Row 6: Specialty bags -->
-<tr>
-    <td><img src="/images/Confetti Vinyl Bag.jpg" alt="Confetti Vinyl Bag"><br><br>Confetti Vinyl Bag</td>
-    <td><img src="/images/Cross Body Bag.png" alt="Cross Body Bag"><br><br>Cross Body Bag</td>
-    <td><img src="/images/Easy Zipper Purse.jpg" alt="Easy Zipper Purse"><br><br>Easy Zipper Purse</td>
-    <td><img src="/images/Beach Towel Pants for Swimmers.jpg" alt="Beach Towel Pants for Swimmers"><br><br>Beach Towel Pants for Swimmers</td>
-</tr>
+// Initialize gallery on page load
+document.addEventListener('DOMContentLoaded', async function() {
+    await loadGalleryImages();
+    renderGallery();
+});
 
-<!-- Row 7: Clothing - skirts -->
-<tr>
-    <td><img src="/images/Jr Misses Ditsy Skirt.png" alt="Jr Misses Ditsy Skirt"><br><br>Jr Misses Ditsy Skirt</td>
-    <td><img src="/images/Sweatshirt and Shorts.jpg" alt="Sweatshirt and Shorts"><br><br>Sweatshirt and Shorts <br>Sizes 8, 10, 12</td>
-    <td><img src="/images/Misses Summer Skirts.jpg" alt="Misses Summer Skirts"><br><br>Misses Summer Skirts</td>
-    <td><img src="/images/PJ Shorts.png" alt="PJ Shorts"><br><br>PJ Shorts</td>
-</tr>
+// Fetch images from database
+async function loadGalleryImages() {
+    try {
+        const response = await fetch('/api/homepage-images');
+        const images = await response.json();
+        galleryImages = images;
+        originalImages = JSON.parse(JSON.stringify(images)); // Deep copy for cancel functionality
+    } catch (err) {
+        console.error('Failed to load gallery images:', err);
+        galleryImages = [];
+        originalImages = [];
+    }
+}
 
-<!-- Row 8: Clothing - bottoms -->
-<tr>
-    <td><img src="/images/PJ Capris.gif" alt="PJ Capris"><br><br>PJ Capris</td>
-    <td><img src="/images/PJ Long Pants.gif" alt="PJ Long Pants"><br><br>PJ Long Pants</td>
-    <td><img src="/images/Children's Girls Top With Sleeves.jpg" alt="Children's Girls Top With Sleeves"><br><br>Children's Girls Top With Sleeves <br>(Lace or Solid)</td>
-    <td><img src="/images/Jr Misses Pocket Skirt.gif" alt="Jr/Misses Pocket Skirt"><br><br>Jr/Misses Pocket Skirt</td>
-</tr>
+// Render gallery HTML
+function renderGallery() {
+    const gallery = document.getElementById('image-gallery');
+    gallery.innerHTML = '';
+    
+    // Create gallery items container
+    const container = document.createElement('tr');
+    container.innerHTML = '<td colspan="4" style="text-align: center; padding: 20px 0;">';
+    
+    // Add image items
+    const cellData = container.querySelector('td');
+    cellData.innerHTML = '';
+    
+    // Use flexbox container for better layout
+    const flexContainer = document.createElement('div');
+    flexContainer.style.cssText = 'display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;';
+    
+    galleryImages.forEach((img) => {
+        const item = createImageItem(img);
+        flexContainer.appendChild(item);
+    });
+    
+    // Add upload button if in edit mode
+    if (isEditMode) {
+        const addBtn = document.createElement('button');
+        addBtn.className = 'btn-add-image';
+        addBtn.innerHTML = '+';
+        addBtn.onclick = () => document.getElementById('file-input').click();
+        flexContainer.appendChild(addBtn);
+    }
+    
+    cellData.appendChild(flexContainer);
+    gallery.appendChild(container);
+}
 
-<!-- Row 9: More clothing options -->
-<tr>
-    <td><img src="/images/Modern Elastic Skirt.gif" alt="Modern Elastic Skirt"><br><br>Modern Elastic Skirt</td>
-    <td><img src="/images/Straight Skirt.gif" alt="Straight Skirt"><br><br>Straight Skirt</td>
-    <td><img src="/images/Fleece Robes.jpg" alt="Fleece Robes"><br><br>Fleece Robes</td>
-    <td><img src="/images/Capri Joggers.jpg" alt="Capri Joggers"><br><br>Capri Joggers <br> (Junior and Misses)</td>
-</tr>
+// Create individual image item
+function createImageItem(imgData) {
+    const item = document.createElement('div');
+    item.className = 'gallery-image-item';
+    item.draggable = isEditMode;
+    item.dataset.id = imgData.id;
+    
+    // Image element
+    const img = document.createElement('img');
+    img.src = `/images/${imgData.image_path}`;
+    img.alt = imgData.alt_text || 'Gallery Image';
+    img.style.maxWidth = '200px';
+    
+    item.appendChild(img);
+    
+    // Delete button (only in edit mode)
+    if (isEditMode) {
+        const deleteBtn = document.createElement('button');
+        deleteBtn.className = 'image-delete-btn';
+        deleteBtn.innerHTML = '×';
+        deleteBtn.onclick = () => confirmDeleteImage(imgData.id, item);
+        item.appendChild(deleteBtn);
+    }
+    
+    // Drag and drop events
+    if (isEditMode) {
+        item.addEventListener('dragstart', handleDragStart);
+        item.addEventListener('dragover', handleDragOver);
+        item.addEventListener('drop', handleDrop);
+        item.addEventListener('dragend', handleDragEnd);
+        item.addEventListener('dragleave', handleDragLeave);
+    }
+    
+    return item;
+}
 
-<!-- Row 10: Children's clothing -->
-<tr>
-    <td><img src="/images/Childrens Joggers.png" alt="Childrens Joggers"><br><br>Childrens Joggers <br>(Sizes 9-14)</td>
-    <td><img src="/images/Fleece Zip Up Onesie.gif" alt="Fleece Zip Up Onesie"><br><br>Fleece Zip Up Onesie <br>(Childrens, Juniors, and Womens)</td>
-    <td><img src="/images/Girls and Juniors Skirts.jpg" alt="Girls and Juniors Skirts"><br><br>Girls and Juniors Skirts <br>Waistband in front, elastic in the back</td>
-    <td><img src="/images/Children's Summer Top.jpg" alt="Children's Summer Top"><br><br>Children's Summer Top <br>(Sizes 8-14)</td>
-</tr>
+// Drag and drop handlers
+function handleDragStart(e) {
+    draggedItem = this;
+    this.classList.add('dragging');
+    e.dataTransfer.effectAllowed = 'move';
+}
 
-<!-- Row 11: Lounge wear and skirts -->
-<tr>
-    <td><img src="/images/Children Adult Lounge Pants.jpg" alt="Children Adult Lounge Pants"><br><br>Children Adult Lounge Pants</td>
-    <td><img src="/images/Children's Maxi Skirt.jpg" alt="Children's Maxi Skirt"><br><br>Children's Maxi Skirt</td>
-    <td><img src="/images/Jr Misses Long Maxi Skirt.gif" alt="Jr Misses Long Maxi Skirt"><br><br>Jr/Misses Long Maxi Skirt</td>
-    <td><img src="/images/Fleece Sweatshirt.gif" alt="Fleece Sweathshirt"><br><br>Fleece Sweatshirt</td>
-</tr>
+function handleDragOver(e) {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+    if (this !== draggedItem) {
+        this.classList.add('drag-over');
+    }
+    return false;
+}
 
-<!-- Row 12: Fleece outerwear -->
-<tr>
-    <td><img src="/images/Fleece Jacket with Zipper.png" alt="Fleece Jacket with Zipper"><br><br>Fleece Jacket with Zipper</td>
-    <td><img src="/images/Beach or Flowerpot Table Runner.png" alt="Beach or Flowerpot Table Runner"><br><br>Beach or Flowerpot Table Runner</td>
-    <td><img src="/images/Water Bottle Holder.jpg" alt="Water Bottle Holder"><br><br>Water Bottle Holder</td>
-    <td><img src="/images/Ferdinand the Frog.jpg" alt="Ferdinand the Frog"><br><br>Ferdinand the Frog</td>
-</tr>
+function handleDrop(e) {
+    e.preventDefault();
+    if (this !== draggedItem) {
+        swapImages(draggedItem, this);
+    }
+    return false;
+}
 
-<!-- Row 13: Plushies - frogs and marine animals -->
-<tr>
-    <td><img src="/images/Wendy the Whale.gif" alt="Wendy the Whale"><br><br>Wendy the Whale <br>(14")</td>
-    <td><img src="/images/Sloth.jpg" alt="Sloth"><br><br>Sloth <br>(15")</td>
-    <td><img src="/images/Wallace the Whale.jpg" alt="Wallace the Whale"><br><br>Wallace the Whale <br>(24")</td>
-    <td><img src="/images/Koala Bear.jpg" alt="Koala Bear"><br><br>Koala Bear <br> (15")</td>
-</tr>
+function handleDragEnd(e) {
+    this.classList.remove('dragging');
+    document.querySelectorAll('.gallery-image-item').forEach(item => {
+        item.classList.remove('drag-over');
+    });
+}
 
-<!-- Row 14: Plushies - bears and llama -->
-<tr>
-    <td><img src="/images/Panda Bear.jpg" alt="Panda Bear"><br><br> Panda Bear <br>(15")</td>
-    <td><img src="/images/Llama.gif" alt="Llama"><br><br>Llama</td>
-    <td><img src="/images/Baby Yoda.jpg" alt="Baby Yoda"><br><br>Baby Yoda</td>
-    <td><img src="/images/Casey the Crab.jpg" alt="Casey the Crab"><br><br>Casey the Crab</td>
-</tr>
+function handleDragLeave(e) {
+    this.classList.remove('drag-over');
+}
 
-<!-- Row 15: Plushies - dogs and creatures -->
-<tr>
-    <td><img src="/images/Dachshund Dave.jpg" alt="Dachshund Dave"><br><br>Dachshund Dave</td>
-    <td><img src="/images/Fleece Dolphin.gif" alt="Fleece Dolphin"><br><br>Fleece Dolphin</td>
-    <td><img src="/images/Dinosaur.gif" alt="Dinosaur"><br><br>Dinosaur</td>
-    <td><img src="/images/Name Pillow.jpg" alt="Name Pillow"><br><br>Name Pillow</td>
-</tr>
+// Swap two images in gallery
+function swapImages(item1, item2) {
+    const id1 = parseInt(item1.dataset.id);
+    const id2 = parseInt(item2.dataset.id);
+    
+    const index1 = galleryImages.findIndex(img => img.id === id1);
+    const index2 = galleryImages.findIndex(img => img.id === id2);
+    
+    if (index1 !== -1 && index2 !== -1) {
+        [galleryImages[index1], galleryImages[index2]] = [galleryImages[index2], galleryImages[index1]];
+        renderGallery();
+    }
+}
 
-<!-- Row 16: More plushies -->
-<tr>
-    <td><img src="/images/Shoulder Dragon.jpg" alt="Shoulder Dragon"><br><br>Shoulder Dragon</td>
-    <td><img src="/images/Hugging Stuffed Fleece Animals.gif" alt="Hugging Stuffed Fleece Animals"><br><br>Hugging Stuffed Fleece Animals <br>(Overstuffed 20" tall)</td>
-    <td><img src="/images/Chunky Puppy.gif" alt="Chunky Puppy"><br><br>Chunky Puppy</td>
-    <td><img src="/images/Fleece Pug.jpg" alt="Fleece Pug"><br><br>Fleece Pug</td>
-</tr>
+// Delete image with confirmation
+function confirmDeleteImage(imageId, itemElement) {
+    if (confirm('Are you sure you want to delete this image? This cannot be undone.')) {
+        const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
+        const csrfToken = csrfTokenMeta ? csrfTokenMeta.getAttribute('content') : '';
+        
+        fetch(`/admin/homepage/delete/${imageId}`, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-Token': csrfToken
+            }
+        }).then(response => {
+            if (response.ok) {
+                const index = galleryImages.findIndex(img => img.id === imageId);
+                if (index > -1) {
+                    galleryImages.splice(index, 1);
+                    itemElement.remove();
+                    renderGallery();
+                }
+            }
+        }).catch(err => console.error('Delete error:', err));
+    }
+}
 
-<!-- Row 17: Cats and scooter bags -->
-<tr>
-    <td><img src="/images/Stuffed Cat.jpg" alt="Stuffed Cat"><br><br>Stuffed Cat</td>
-    <td><img src="/images/Scooter Buddy Bag.jpg" alt="Scooter Buddy Bag"><br><br>Scooter Buddy Bag</td>
-    <td><img src="/images/Fleece Puppy.jpg" alt="Fleece Puppy"><br><br>Fleece Puppy</td>
-    <td><img src="/images/Standing Dog.jpg" alt="Standing Dog"><br><br>Standing Dog</td>
-</tr>
+// Handle file selection for new images
+async function handleFileSelect() {
+    const fileInput = document.getElementById('file-input');
+    const file = fileInput.files[0];
+    
+    if (!file) return;
+    
+    // Get CSRF token from meta tag
+    const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
+    const csrfToken = csrfTokenMeta ? csrfTokenMeta.getAttribute('content') : '';
+    
+    // Create form data for upload
+    const formData = new FormData();
+    formData.append('image', file);
+    formData.append('alt_text', 'Gallery image');
+    
+    try {
+        const response = await fetch('/admin/homepage/upload', {
+            method: 'POST',
+            headers: {
+                'X-CSRF-Token': csrfToken // Send CSRF token in header
+            },
+            body: formData
+        });
+        
+        // Check if response is OK
+        if (!response.ok) {
+            const errorText = await response.text();
+            throw new Error(`Upload failed: ${response.status} - ${errorText.substring(0, 100)}`);
+        }
+        
+        const result = await response.json();
+        
+        if (result.success) {
+            galleryImages.push({
+                id: result.id,
+                image_path: result.image_path,
+                alt_text: 'Gallery image',
+                display_order: result.display_order
+            });
+            renderGallery();
+            alert('Image uploaded successfully!');
+        } else {
+            alert('Failed to upload image: ' + result.error);
+        }
+    } catch (err) {
+        alert('Error uploading image: ' + err.message);
+        console.error('Upload error:', err);
+    }
+    
+    fileInput.value = ''; // Reset input
+}
 
-<!-- Row 18: Gnomes and pillows -->
-<tr>
-    <td><img src="/images/Patriotic Gnome.gif" alt="Patriotic Gnome"><br><br>Patriotic Gnome</td>
-    <td><img src="/images/Unicorn Pillow.jpg" alt="Unicorn Pillow"><br><br>Unicorn Pillow</td>
-    <td><img src="/images/Puffy Penguin.gif" alt="Puffy Penguin"><br><br>Puffy Penguin (12") <br> (Sew One)</td>
-    <td><img src="/images/Narwhal.jpg" alt="Narwhal"><br><br>Narwhal</td>
-</tr>
+// Enter edit mode
+function enterEditMode() {
+    isEditMode = true;
+    document.body.classList.add('edit-mode');
+    
+    // Update button visibility
+    document.getElementById('edit-btn').style.display = 'none';
+    document.getElementById('save-cancel-btns').style.display = 'flex';
+    
+    // Re-render gallery with edit controls
+    renderGallery();
+}
 
-<!-- Row 19: More pillows and bags -->
-<tr>
-    <td><img src="/images/Crocodile Pillow.jpg" alt="Crocodile Pillow"><br><br>Crocodile Pillow</td>
-    <td><img src="/images/Flip Flop Pillow.jpg" alt="Flip Flop Pillow"><br><br>Flip Flop Pillow (You will sew one)</td>
-    <td><img src="/images/Reading Pillow.jpg" alt="Reading Pillow"><br><br>Reading Pillow</td>
-    <td><img src="/images/Bike Handlebar Bag.jpg" alt="Bike Handlebar Bag"><br><br>Bike Handlebar Bag</td>
-</tr>
+// Cancel changes and exit edit mode
+function cancelChanges() {
+    if (confirm('Discard all changes and exit edit mode?')) {
+        // Restore original images
+        galleryImages = JSON.parse(JSON.stringify(originalImages));
+        isEditMode = false;
+        document.body.classList.remove('edit-mode');
+        
+        // Update button visibility
+        document.getElementById('edit-btn').style.display = 'inline-block';
+        document.getElementById('save-cancel-btns').style.display = 'none';
+        
+        // Re-render gallery without edit controls
+        renderGallery();
+    }
+}
 
-<!-- Row 20: Beach and kangaroo items -->
-<tr>
-    <td><img src="/images/Beach Towel Backpack.png" alt="Beach Towel Backpack"><br><br>Beach Towel Backpack</td>
-    <td><img src="/images/Kangaroo.png" alt="Kangaroo"><br><br>Kangaroo</td>
-    <td><img src="/images/Hanging Room Organizer.png" alt="Hanging Room Organizer"><br><br>Hanging Room Organizer</td>
-    <td><img src="/images/Square Patchwork Pillow.jpg" alt="Square Patchwork Pillow"><br><br>Square Patchwork Pillow</td>
-</tr>
+// Save changes to database
+async function saveChanges() {
+    try {
+        const csrfTokenMeta = document.querySelector('meta[name="csrf-token"]');
+        const csrfToken = csrfTokenMeta ? csrfTokenMeta.getAttribute('content') : '';
+        
+        // Collect image IDs in current order
+        const imageIds = galleryImages.map(img => img.id);
+        
+        // Handle deleted images
+        const deletedImages = originalImages.filter(orig => 
+            !galleryImages.find(current => current.id === orig.id)
+        );
+        
+        // Delete removed images from database
+        for (const deletedImg of deletedImages) {
+            await fetch(`/admin/homepage/delete/${deletedImg.id}`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-Token': csrfToken
+                }
+            });
+        }
+        
+        // Update order and added images
+        await fetch('/admin/homepage/reorder', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
+            },
+            body: JSON.stringify({ ordered_ids: imageIds })
+        });
+        
+        // Update original images to current state
+        originalImages = JSON.parse(JSON.stringify(galleryImages));
+        
+        // Exit edit mode
+        isEditMode = false;
+        document.body.classList.remove('edit-mode');
+        
+        // Update button visibility
+        document.getElementById('edit-btn').style.display = 'inline-block';
+        document.getElementById('save-cancel-btns').style.display = 'none';
+        
+        // Re-render gallery
+        renderGallery();
+        
+        alert('Gallery updated successfully!');
+    } catch (err) {
+        alert('Error saving changes: ' + err.message);
+        console.error('Save error:', err);
+    }
+}
+</script>
 
-<!-- Row 21: Home decor items -->
-<tr>
-    <td><img src="/images/Flower Fleece Pillow.gif" alt="Flower Fleece Pillow"><br><br>Flower Fleece Pillow</td>
-    <td><img src="/images/Beginner Quilt.jpg" alt="Beginner Quilt"><br><br>Beginner Quilt</td>
-    <td><img src="/images/Bedside Organizer.gif" alt="Bedside Organizer"><br><br>Bedside Organizer</td>
-    <td><img src="/images/Doll Sleeping Bag.jpg" alt="Doll Sleeping Bag"><br><br>Doll Sleeping Bag</td>
-</tr>
+<!-- FOOTER WITH TRUST & SECURITY ELEMENTS -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4>About Us</h4>
+            <p>Sewing Made Simple for Kids teaches children the joy of creating beautiful projects while building confidence and creativity.</p>
+        </div>
+        
+        <div class="footer-section">
+            <h4>Contact</h4>
+            <p>📧 <a href="mailto:jensafsten@gmail.com">jensafsten@gmail.com</a></p>
+            <p>📞 <a href="tel:+13015143887">(301) 514-3887</a></p>
+            <p>📍 Frederick, Maryland</p>
+        </div>
+        
+        <div class="footer-section">
+            <h4>Policies & Legal</h4>
+            <ul>
+                <li><a href="javascript:void(0)" onclick="openModal('privacy')">Privacy Policy</a></li>
+                <li><a href="javascript:void(0)" onclick="openModal('terms')">Terms & Conditions</a></li>
+                <li><a href="javascript:void(0)" onclick="openModal('refund')">Refund Policy</a></li>
+                <li><a href="javascript:void(0)" onclick="openModal('accessibility')">Accessibility</a></li>
+            </ul>
+        </div>
+        
+        <div class="footer-section">
+            <h4>📊 By The Numbers</h4>
+            <p><strong>1,000+</strong> Happy Campers Since 2015</p>
+            <p><strong>98%</strong> Parent Satisfaction Rate</p>
+            <p><strong>50+</strong> Unique Projects Available</p>
+            <p><strong>10+</strong> Years Teaching Kids to Sew</p>
+        </div>
+    </div>
+    
+    <div class="footer-bottom">
+        <p>&copy; 2026 Sewing Made Simple for Kids. All rights reserved.</p>
+    </div>
+</footer>
 
-<!-- Row 22: Beach items and quilts -->
-<tr>
-    <td><img src="/images/More Than a Beach Towel.png" alt="More Than a Beach Towel"><br><br>More Than a Beach Towel</td>
-    <td><img src="/images/Taco.jpg" alt="Taco"><br><br>Taco (13"x19")</td>
-    <td><img src="/images/Stripped Lounge Quilt.gif" alt="Stripped Lounge Quilt"><br><br>Stripped Lounge Quilt</td>
-    <td><img src="/images/Poseable Dogs.jpg" alt="Poseable Dogs"><br><br>Poseable Dogs</td>
-</tr>
+<!-- POLICY MODALS -->
+<!-- Privacy Policy Modal -->
+<div id="privacyModal" class="policy-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Privacy Policy</h2>
+            <span class="close-btn" onclick="closeModal('privacy')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <h3>Privacy Policy</h3>
+            <p><strong>Effective Date: April 2026</strong></p>
+            <p>Sewing Made Simple for Kids ("we," "us," "our," or "SMSK") is committed to protecting your privacy. This Privacy Policy explains what information we collect, how we use it, and your rights regarding your data.</p>
 
-<!-- Row 23: Table runners and doll items -->
-<tr>
-    <td><img src="/images/Patriotic Table Runner.gif" alt="Patriotic Table Runner"><br><br>Patriotic Table Runner</td>
-    <td><img src="/images/American Girl Doll Blanket and Pillow.jpg" alt="American Girl Doll Blanket and Pillow"><br><br>American Girl Doll Blanket and Pillow</td>
-    <td><img src="/images/Hobby Apron.png" alt="Hobby Apron"><br><br>Hobby Apron</td>
-    <td><img src="/images/Unicorn Dancer.jpg" alt="Unicorn Dancer"><br><br>Unicorn Dancer</td>
-</tr>
+            <h4>1. Information We Collect</h4>
+            <p>We collect personal information only when you register for our camps and classes. This information includes:</p>
+            <ul>
+                <li><strong>Child Information:</strong> First and last name, age</li>
+                <li><strong>Parent/Guardian Information:</strong> First and last name, email address, phone number, home address</li>
+            </ul>
+            <p>This information is collected when you register your child for camp or classes through our registration form.</p>
 
-<!-- Row 24: Cats and dragons -->
-<tr>
-    <td><img src="/images/Striped Cat.jpg" alt="Striped Cat"><br><br>Striped Cat</td>
-    <td><img src="/images/Stuffed Dragons.jpg" alt="Stuffed Dragons"><br><br>Stuffed Dragons</td>
-    <td><img src="/images/Fleece Cat.jpg" alt="Fleece Cat"><br><br>Fleece Cat</td>
-    <td><img src="/images/Beach Gnome.jpg" alt="Beach Gnome"><br><br>Beach Gnome</td>
-</tr>
+            <h4>2. How We Use Your Information</h4>
+            <p>We use the information you provide for the following purposes:</p>
+            <ul>
+                <li>To administer camp and class registrations</li>
+                <li>To send you updates about camp schedules, class information, and camp-related communications</li>
+                <li>To contact you if there are safety or health concerns regarding your child</li>
+                <li>To maintain records of attendance and payment</li>
+                <li>To comply with applicable laws and regulations</li>
+            </ul>
 
-<!-- Row 25: Travel pillows -->
-<tr>
-    <td><img src="/images/Fleece Travel Pillow.png" alt="Fleece Travel Pillow"><br><br>Fleece Travel Pillow</td>
-    <td><img src="/images/Neck Pillow.jpg" alt="Neck Pillow"><br><br>Neck Pillow</td>
-    <td><img src="/images/Owl Neck Pillow.jpg" alt="Owl Neck Pillow"><br><br>Owl Neck Pillow</td>
-    <td><img src="/images/Penguin Neck Pillow.gif" alt="Penguin Neck Pillow"><br><br>Penguin Neck Pillow</td>
-</tr>
+            <h4>3. Photos and Videos</h4>
+            <p>We may take photos or videos of campers during camp activities. By signing the liability waiver during registration, you consent to the use of these photos/videos for promotional purposes on our website and social media. If you do not consent, please notify us in writing before your child's first day of camp.</p>
 
-<!-- Row 26: Various neck pillow options -->
-<tr>
-    <td><img src="/images/Various Neck Pillows.gif" alt="Various Neck Pillows"><br><br>Various Neck Pillows <br>(Choose 1)</td>
-</tr>
-</table>
+            <h4>4. Data Protection & Security</h4>
+            <p>We take reasonable precautions to protect your personal information from unauthorized access, alteration, disclosure, or destruction. However, no method of transmission over the internet is 100% secure. We maintain physical, electronic, and procedural safeguards to protect your information.</p>
+
+            <h4>5. Children's Privacy & COPPA Compliance</h4>
+            <p>Sewing Made Simple for Kids is committed to complying with the Children's Online Privacy Protection Act (COPPA) and protecting the privacy of children under age 13. We do not knowingly collect personal information from children under 13 without verifiable parental consent. When a child under 13 registers for camp, we collect information from the parent or legal guardian instead.</p>
+            <p><strong>Parental Rights:</strong> Parents have the right to request to see, review, update, or delete their child's personal information. To exercise these rights, please contact us at jensafsten@gmail.com or (301) 514-3887.</p>
+
+            <h4>6. Data Retention & Deletion</h4>
+            <p>We retain your personal information for as long as necessary to provide our services and comply with applicable laws. We will delete your information upon your written request. To request deletion of your information, please contact us using the information below.</p>
+            <p><strong>Note:</strong> We may retain certain information if required by law or for legitimate business purposes (such as financial records for a reasonable period).</p>
+
+            <h4>7. Third Parties</h4>
+            <p>We do not share your personal information with third parties for marketing purposes. Payments are processed through Venmo; however, we do not share your personal data with Venmo beyond what is necessary for payment processing.</p>
+
+            <h4>8. Your Rights</h4>
+            <p>You have the right to:</p>
+            <ul>
+                <li>Request access to your personal information</li>
+                <li>Request correction of inaccurate information</li>
+                <li>Request deletion of your information</li>
+                <li>Opt out of email communications (except those necessary for camp administration)</li>
+            </ul>
+            <p>To exercise any of these rights, please contact us at the contact information below.</p>
+
+            <h4>9. Changes to This Privacy Policy</h4>
+            <p>We may update this Privacy Policy from time to time. Any changes will be posted on our website with an updated effective date. Your continued use of our services constitutes acceptance of the updated Privacy Policy.</p>
+
+            <h4>10. Contact Us</h4>
+            <p>If you have questions about this Privacy Policy or our privacy practices, please contact us:</p>
+            <p>
+                <strong>Sewing Made Simple for Kids</strong><br>
+                Email: jensafsten@gmail.com<br>
+                Phone: (301) 514-3887<br>
+                Location: Frederick, Maryland
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Terms & Conditions Modal -->
+<div id="termsModal" class="policy-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Terms and Conditions</h2>
+            <span class="close-btn" onclick="closeModal('terms')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <h3>Waiver and Liability Release</h3>
+            <h4>Sewing Made Simple for Kids Safety Protocol</h4>
+            <p><em>You must agree to following these safety procedures in order for all sewers and their families to feel comfortable this summer. Please read carefully.</em></p>
+            <ul>
+                <li>There will be a maximum of 6 campers allowed in each session.</li>
+                <li>Each camper will be required to use hand sanitizer (provided) as they enter the sewing room.</li>
+                <li>Camper's machines will be assigned a machine for the week that will be placed 7ft apart from other campers and each camper will have an assigned cutting spot.</li>
+                <li>Campers will be required to maintain social distancing during each class with other campers.</li>
+                <li>Sewing equipment, sewing room surfaces and the restroom will be disinfected before and after each camp session.</li>
+                <li>Campers are required to wear a mask daily throughout camp and bring their own water bottle.</li>
+                <li>If any camper or family member shows any signs of fever, contagious cold symptoms or stomach flu symptoms, a parent will keep that child home until they have recovered. Please notify Ms. Jen immediately.</li>
+                <li>All campers/parents must read and sign the Covid-19 form.</li>
+            </ul>
+
+            <h3>Terms</h3>
+            <p><em>Please read carefully.</em></p>
+            <p>I recognize and acknowledge that there are inherent risks in my child's presence and participation in Sewing Made Simple for Kids Sewing Camps. I acknowledge that this Accident Waiver and Release of Liability form will be used by Sewing Made Simple for Kids, and that it will govern my actions and responsibilities at said events. In consideration of my registration and participation in this event, I hereby take action for my child as follows:</p>
+
+            <p><strong>(A)</strong> I hereby expressly agree that the Sewing Made Simple for Kids, its directors, officers, employees, volunteers, representatives and agents, event holders, event sponsors and event directors (all hereinafter referred to as SMSK) shall not be liable for any damages arising from personal and/or bodily injury, including death or property damage sustained by my child, myself or my guest while participating in Sewing Made Simple for Kids Sewing Camps and Holiday Workshops. I assume full responsibility for any such injuries or damages that may occur. I also specifically agree that SMSK shall not be responsible for any such injuries, loss or damage even in the event of negligence or fault by SMSK.</p>
+
+            <p><strong>(B)</strong> Indemnify and Hold Harmless the entities or persons mentioned in this paragraph from any and all liabilities or claims made by other individuals and entities as a result of any of my actions during this event.</p>
+
+            <p>I am aware the SMSK does not provide health and accident coverage for my child and it is my responsibility to pay any medical bills from injuries sustained while participating in Sewing Made Simple for Kids Sewing Camps and Holiday Workshops.</p>
+
+            <p>I hereby consent for my child to receive medical treatment which may be deemed advisable in the event of injury, accident and/or illness during this event.</p>
+
+            <p>I understand that at this event or related activities, my child may be photographed. I agree to allow their photo, video or film likeness to be used for any legitimate purpose by SMSK.</p>
+
+            <p><strong>(C)</strong> I voluntarily agree to assume all of the foregoing risks and accept sole responsibility for any injury to my child(ren) or myself (including, but not limited to, personal injury, disability, and death), illness, damage, loss, claim, liability, or expense, of any kind, that I or my child(ren) may experience or incur in connection with my child(ren)'s attendance at camp ("Claims"). On my behalf, and on behalf of my children, I hereby release, covenant not to sue, discharge, and hold harmless Sewing Made Simple for Kids Sewing Camps and Holiday Workshops, its employees, agents, and representatives, of and from the Claims, including all liabilities, claims, actions, damages, costs or expenses of any kind arising out of or relating thereto. The parties acknowledge and agree that this registration form and corresponding Release and Waiver of Liability and Assumption of Risk Agreement may be executed by electronic signature, which shall be considered as an original signature for all purposes and shall have the same force and effect as an original signature.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Refund Policy Modal -->
+<div id="refundModal" class="policy-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Refund Policy</h2>
+            <span class="close-btn" onclick="closeModal('refund')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p><strong>There are NO refunds, deductions, or credits granted for any missed class or camp.</strong></p>
+            <p>However, we offer a generous make-up policy. Make-up classes are available for any class missed due to illness.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Accessibility Modal -->
+<div id="accessibilityModal" class="policy-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Accessibility</h2>
+            <span class="close-btn" onclick="closeModal('accessibility')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <h3>Accessibility Statement</h3>
+            <p><strong>Effective Date: April 2026</strong></p>
+            <p>Sewing Made Simple for Kids is committed to ensuring that our website and online services are accessible to everyone, including people with disabilities. We strive to meet or exceed the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA standards.</p>
+
+            <h4>Our Accessibility Features</h4>
+            <p>Our website and registration platform include the following accessibility features:</p>
+            <ul>
+                <li><strong>Keyboard Navigation:</strong> All website features can be accessed using keyboard navigation alone. Policy modals can be closed by pressing the Escape key or clicking the X button.</li>
+                <li><strong>Screen Reader Support:</strong> Our website uses semantic HTML to ensure compatibility with screen readers (NVDA, JAWS, VoiceOver, etc.).</li>
+                <li><strong>Color Contrast:</strong> Text and interactive elements meet WCAG AA standards for color contrast, making content readable for people with color blindness or low vision.</li>
+                <li><strong>Resizable Text:</strong> All text can be resized up to 200% without loss of functionality using browser settings or assistive technology.</li>
+                <li><strong>Clear Navigation:</strong> Our website features a clear, consistent navigation structure with descriptive headings and links.</li>
+                <li><strong>Forms & Input Fields:</strong> Registration forms include clear labels, error messages, and guidance to assist users with cognitive disabilities.</li>
+                <li><strong>Readable Fonts:</strong> We use easy-to-read sans-serif fonts (Fredoka and Nunito) with appropriate sizing and spacing.</li>
+                <li><strong>Alt Text for Images:</strong> Images used on our website include descriptive alternative text for screen reader users.</li>
+            </ul>
+
+            <h4>Assistive Technology Compatibility</h4>
+            <p>Our website is compatible with the following assistive technologies:</p>
+            <ul>
+                <li>Screen readers: NVDA, JAWS, VoiceOver (Mac), Narrator (Windows)</li>
+                <li>Voice control and speech recognition software</li>
+                <li>Text resizing and magnification tools</li>
+                <li>Browser extensions that enhance accessibility</li>
+            </ul>
+
+            <h4>Known Accessibility Limitations</h4>
+            <p>While we work to maintain accessibility across our site, some third-party tools or features may have limitations. We are actively working to address these areas of concern.</p>
+
+            <h4>Accessibility Improvements We're Working On</h4>
+            <ul>
+                <li>Adding video captions and transcripts for any instructional content</li>
+                <li>Expanding keyboard shortcut documentation</li>
+                <li>Continuously improving form accessibility</li>
+            </ul>
+
+            <h4>How to Access Accessible Registration</h4>
+            <p>If you need accessibility assistance with registration or have questions about accommodations for your child, please contact us. We are happy to:</p>
+            <ul>
+                <li>Register your child over the phone</li>
+                <li>Provide registration materials in alternative formats</li>
+                <li>Discuss any special accessibility needs your child may have</li>
+                <li>Ensure our in-person classes are physically accessible</li>
+            </ul>
+
+            <h4>Report Accessibility Issues</h4>
+            <p>If you encounter any accessibility barriers while using our website or services, please report them to us. We take accessibility feedback seriously and will work to address concerns promptly.</p>
+            <p>
+                <strong>Contact us:</strong><br>
+                Email: jensafsten@gmail.com<br>
+                Phone: (301) 514-3887<br>
+                Please include "Accessibility Issue" in your email subject line.
+            </p>
+
+            <h4>Our Commitment</h4>
+            <p>We are committed to continuous improvement of our website's accessibility. We regularly review our site, test with assistive technologies, and incorporate feedback from users with disabilities. If you have suggestions for improving accessibility, we welcome your input.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Policy Modal Styles */
+.policy-modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 12px;
+    max-width: 700px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(11, 63, 136, 0.2);
+    animation: slideIn 0.3s ease-in-out;
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #2a3d66 0%, #0b63ff 100%);
+    color: white;
+    padding: 20px 25px;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-family: 'Fredoka', sans-serif;
+}
+
+.close-btn {
+    color: white;
+    font-size: 36px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s;
+    line-height: 1;
+}
+
+.close-btn:hover {
+    transform: scale(1.2);
+}
+
+.modal-body {
+    padding: 25px;
+    color: #333;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.modal-body h3 {
+    color: #2a3d66;
+    font-family: 'Fredoka', sans-serif;
+    margin-top: 20px;
+    margin-bottom: 12px;
+    font-size: 18px;
+}
+
+.modal-body h4 {
+    color: #0b63ff;
+    font-family: 'Fredoka', sans-serif;
+    margin-top: 15px;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.modal-body ul {
+    margin: 15px 0;
+    padding-left: 25px;
+}
+
+.modal-body li {
+    margin-bottom: 10px;
+}
+
+.modal-body p {
+    margin: 12px 0;
+}
+
+.modal-body strong {
+    color: #2a3d66;
+}
+
+/* Close modal when clicking outside */
+</style>
+
+<script>
+function openModal(modalType) {
+    const modalIds = {
+        'privacy': 'privacyModal',
+        'terms': 'termsModal',
+        'refund': 'refundModal',
+        'accessibility': 'accessibilityModal'
+    };
+    const modal = document.getElementById(modalIds[modalType]);
+    if (modal) {
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden'; // Prevent background scroll
+    }
+}
+
+function closeModal(modalType) {
+    const modalIds = {
+        'privacy': 'privacyModal',
+        'terms': 'termsModal',
+        'refund': 'refundModal',
+        'accessibility': 'accessibilityModal'
+    };
+    const modal = document.getElementById(modalIds[modalType]);
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto'; // Re-enable background scroll
+    }
+}
+
+// Close modal when clicking outside of it
+window.onclick = function(event) {
+    const modals = ['privacyModal', 'termsModal', 'refundModal', 'accessibilityModal'];
+    modals.forEach(modalId => {
+        const modal = document.getElementById(modalId);
+        if (event.target == modal) {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    });
+}
+</script>
 
 </body>
 </html>

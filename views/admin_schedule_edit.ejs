@@ -6,6 +6,8 @@ This view is so the admin can edit an existing session.-->
 <meta charset="UTF-8">
 <title>Admin - Edit Session</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="/notifications.js" defer></script>
+<script src="/confirmations.js" defer></script>
 <style>
 /* UNIFIED CSS STYLING */
 /* PAGE BACKGROUND AND LAYOUT */
@@ -15,7 +17,7 @@ body{background:linear-gradient(180deg,#fffefa 0%, #f6f9ff 100%); font-family:'N
 .container{max-width:700px; margin:18px auto; background:#fff; padding:30px; border-radius:10px; box-shadow:0 10px 30px rgba(11,63,136,0.06)}
 
 /* PAGE HEADING */
-h2{color:#d6336c; font-family:'Fredoka', sans-serif; margin-top:0;}
+h2{color:#0b63ff; font-family:'Fredoka', sans-serif; margin-top:0;}
 
 /* FORM GROUP SPACING */
 .form-group { margin-bottom: 15px; }
@@ -24,14 +26,19 @@ h2{color:#d6336c; font-family:'Fredoka', sans-serif; margin-top:0;}
 label{display:block; margin-bottom:6px; font-weight:700; color:#2a3d66}
 
 /* FORM INPUT ELEMENTS */
-input, select, textarea { width: 100%; padding: 10px; border: 1px solid #e6e9ef; border-radius: 8px; box-sizing: border-box; font-family: inherit; }
+input, select, textarea { width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; box-sizing: border-box; font-family: inherit; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); background-color: #fafafa; }
+input:hover, select:hover, textarea:hover { background-color: #fff; border-color: #bfdbfe; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: #0b63ff; box-shadow: 0 0 0 4px rgba(11,99,255,0.1); background-color: #fff; }
 
 /* TWO-COLUMN LAYOUT FOR FORM ROWS */
 .row { display: flex; gap: 15px; margin-bottom: 0; }
 .col { flex: 1; min-width: 0; }
 
-/* SUBMIT BUTTON (WITH AMBER/ORANGE GRADIENT FOR EDIT ACTION) */
-.btn-submit{background:linear-gradient(135deg,#f59e0b,#d97706); color:#fff; padding:12px 18px; border-radius:8px; border:none; font-weight:700; cursor: pointer; display: block; width: 100%; margin-top: 20px;}
+/* SUBMIT BUTTON (GREEN FOR UNIFIED SYSTEM) */
+.btn-submit{background:linear-gradient(135deg,#10b981,#059669); color:#fff; padding:12px 18px; border-radius:6px; border:none; font-weight:700; cursor: pointer; display: block; width: 100%; margin-top: 20px; height: 48px; font-size: 16px;transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1)}
+.btn-submit:hover{transform:translateY(-2px); box-shadow:0 6px 16px rgba(16, 185, 129, 0.3)}
+.btn-submit:active{transform:translateY(0); box-shadow:0 2px 8px rgba(16, 185, 129, 0.2)}
+.btn-submit:focus{outline:2px solid #fff; outline-offset:2px}\n\n@media(max-width:700px){\n    body { padding: 12px; }\n    .container { padding: 15px; }\n    input, select, textarea { font-size: 16px; }\n    label { font-size: 14px; }\n    .btn-back { display: block; margin-bottom: 10px; }\n    h2 { font-size: 22px; }\n}
 
 /* BACK BUTTON */
 .btn-back{display:inline-block; color:#555; margin-bottom:12px; text-decoration: none; font-weight: bold;}
@@ -51,6 +58,7 @@ input, select, textarea { width: 100%; padding: 10px; border: 1px solid #e6e9ef;
 
     <!-- SESSION EDIT FORM - PRE-POPULATED WITH EXISTING SESSION DATA -->
     <form action="/admin/schedule/edit/<%= session.Sessionid %>" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <!-- SESSION NAME INPUT -->
         <div class="form-group">
             <label>Session Name*</label>
@@ -119,6 +127,9 @@ input, select, textarea { width: 100%; padding: 10px; border: 1px solid #e6e9ef;
         <!-- SUBMIT BUTTON TO UPDATE SESSION -->
         <button type="submit" class="btn-submit">Update Session</button>
     </form>
+
+    <!-- MANAGE PROJECTS BUTTON - NEW FEATURE -->
+    <a href="/admin/schedule/projects/<%= session.Sessionid %>" style="display: inline-block; background: #8b5cf6; color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: 700; margin-top: 15px; text-align: center;">🧵 Manage Projects for This Session</a>
 </div>
 
 </body>

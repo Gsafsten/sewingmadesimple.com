@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Mailing Lists</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+    <script src="/notifications.js" defer></script>
+    <script src="/confirmations.js" defer></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: linear-gradient(180deg, #fffefa 0%, #f6f9ff 100%);
+            font-family: 'Nunito', Arial, sans-serif;
+            padding: 20px;
+            color: #222;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #2a3d66 0%, #0b3d8a 100%);
+            padding: 0;
+            margin: 0 auto 20px;
+            border-radius: 10px;
+            box-shadow: 0 6px 20px rgba(42,61,102,0.12);
+            max-width: 98%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .navbar-menu {
+            display: flex;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            gap: 6px;
+        }
+
+        .navbar-item a {
+            display: block;
+            padding: 14px 14px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            border-bottom: 3px solid transparent;
+            transition: background-color 0.3s, border-bottom-color 0.3s;
+        }
+
+        .navbar-item a:hover {
+            background: rgba(255,255,255,0.06);
+            border-bottom-color: #ff8fab;
+        }
+
+        .navbar-actions {
+            display: flex;
+            gap: 8px;
+            padding: 8px 16px;
+        }
+
+        .btn-logout {
+            padding: 10px 16px;
+            border-radius: 8px;
+            color: #fff;
+            font-weight: 700;
+            text-decoration: none;
+            font-size: 13px;
+            transition: box-shadow 0.3s, transform 0.2s;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+        }
+
+        .btn-logout:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: #fff;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(11,63,136,0.06);
+        }
+
+        h1, h2 {
+            color: #2a3d66;
+            margin-bottom: 20px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .btn-primary {
+            background: #0b63ff;
+            color: #fff;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-primary:hover {
+            background: #0a52cc;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(11,99,255,0.3);
+        }
+
+        .btn-back {
+            background: #64748b;
+            color: #fff;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .btn-back:hover {
+            background: #475569;
+            transform: translateY(-1px);
+        }
+
+        .mailing-list-card {
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s;
+        }
+
+        .mailing-list-card:hover {
+            background: #fff;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-color: #0b63ff;
+        }
+
+        .list-info h3 {
+            color: #2a3d66;
+            font-size: 18px;
+            margin-bottom: 4px;
+        }
+
+        .list-info p {
+            color: #666;
+            font-size: 14px;
+            margin-bottom: 4px;
+        }
+
+        .list-meta {
+            display: flex;
+            gap: 16px;
+            font-size: 13px;
+            color: #64748b;
+        }
+
+        .list-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn-action {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .btn-view {
+            background: #0b63ff;
+            color: #fff;
+        }
+
+        .btn-view:hover {
+            background: #0a52cc;
+            transform: translateY(-1px);
+        }
+
+        .btn-delete {
+            background: #ef4444;
+            color: #fff;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #64748b;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 20px;
+            opacity: 0.5;
+        }
+
+        .empty-state p {
+            font-size: 16px;
+            margin-bottom: 20px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #fff;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateY(-30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .modal-header {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2a3d66;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            color: #2a3d66;
+            margin-bottom: 6px;
+            font-size: 14px;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #0b63ff;
+            box-shadow: 0 0 0 3px rgba(11,99,255,0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+            margin-top: 24px;
+        }
+
+        .btn-cancel {
+            background: #e5e7eb;
+            color: #1f2937;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-cancel:hover {
+            background: #d1d5db;
+        }
+
+        .btn-submit {
+            background: #0b63ff;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-submit:hover {
+            background: #0a52cc;
+        }
+
+        @media (max-width: 768px) {
+            .container { padding: 20px; }
+            .mailing-list-card {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 12px;
+            }
+            .list-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+            .btn-action {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar">
+    <ul class="navbar-menu">
+        <li class="navbar-item"><a href="/">Home</a></li>
+        <li class="navbar-item"><a href="/admin">Dashboard</a></li>
+        <li class="navbar-item"><a href="/admin/mailing-lists">Mailing Lists</a></li>
+    </ul>
+    <div class="navbar-actions">
+        <a href="/logout" class="btn-logout">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>📧 Mailing List Management</h1>
+    <p style="color: #666; margin-bottom: 20px;">Manage email lists for sending messages to groups of people outside of registrations.</p>
+
+    <div class="header-actions">
+        <button class="btn-primary" onclick="openCreateModal()">➕ Create New List</button>
+        <a href="/admin" class="btn-back">← Back to Dashboard</a>
+    </div>
+
+    <% if (mailingLists && mailingLists.length > 0) { %>
+        <% mailingLists.forEach(list => { %>
+            <div class="mailing-list-card">
+                <div class="list-info">
+                    <h3><%= list.name %></h3>
+                    <% if (list.description) { %>
+                        <p><%= list.description %></p>
+                    <% } %>
+                    <div class="list-meta">
+                        <span>📬 <%= list.email_count %> email<%= list.email_count !== 1 ? 's' : '' %></span>
+                        <span>📅 Created <%= new Date(list.created_at).toLocaleDateString() %></span>
+                    </div>
+                </div>
+                <div class="list-actions">
+                    <a href="/admin/mailing-lists/<%= list.id %>" class="btn-action btn-view">👁️ Manage</a>
+                    <button class="btn-action btn-delete" onclick="deleteList(<%= list.id %>, '<%= list.name %>')">🗑️ Delete</button>
+                </div>
+            </div>
+        <% }) %>
+    <% } else { %>
+        <div class="empty-state">
+            <h2>No Mailing Lists Yet</h2>
+            <p>Create your first mailing list to start managing email groups.</p>
+            <button class="btn-primary" onclick="openCreateModal()">➕ Create First List</button>
+        </div>
+    <% } %>
+</div>
+
+<!-- Create List Modal -->
+<div id="createModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">Create New Mailing List</div>
+        <form id="createForm" onsubmit="createList(event)">
+            <div class="form-group">
+                <label for="listName">List Name *</label>
+                <input type="text" id="listName" name="name" required placeholder="e.g., Newsletter, Parents, Volunteers">
+            </div>
+            <div class="form-group">
+                <label for="listDesc">Description (optional)</label>
+                <textarea id="listDesc" name="description" placeholder="What is this list for?"></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="closeCreateModal()">Cancel</button>
+                <button type="submit" class="btn-submit">Create List</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const csrfToken = '<%= csrfToken %>';
+
+    function openCreateModal() {
+        document.getElementById('createModal').classList.add('active');
+    }
+
+    function closeCreateModal() {
+        document.getElementById('createModal').classList.remove('active');
+        document.getElementById('createForm').reset();
+    }
+
+    function createList(event) {
+        event.preventDefault();
+        const name = document.getElementById('listName').value;
+        const description = document.getElementById('listDesc').value;
+
+        fetch('/admin/mailing-lists', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-Token': csrfToken
+            },
+            body: JSON.stringify({ name, description })
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                notify.success('Mailing list created!');
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                notify.error(data.error || 'Failed to create list');
+            }
+        })
+        .catch(err => {
+            console.error(err);
+            notify.error('Error creating list');
+        });
+    }
+
+    function deleteList(listId, listName) {
+        confirm_modal.show(`Are you sure you want to delete "${listName}"? This will delete all emails in the list.`)
+            .then(confirmed => {
+                if (confirmed) {
+                    fetch(`/admin/mailing-lists/${listId}/delete`, { method: 'POST', headers: { 'X-CSRF-Token': csrfToken } })
+                        .then(res => res.json())
+                        .then(data => {
+                            if (data.success) {
+                                notify.success('List deleted');
+                                setTimeout(() => location.reload(), 1000);
+                            } else {
+                                notify.error(data.error || 'Failed to delete list');
+                            }
+                        })
+                        .catch(err => notify.error('Error deleting list'));
+                }
+            });
+    }
+
+    // Close modal when clicking outside
+    document.getElementById('createModal').addEventListener('click', function(e) {
+        if (e.target === this) closeCreateModal();
+    });
+</script>
+
+</body>
+</html>

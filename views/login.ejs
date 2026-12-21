@@ -7,6 +7,8 @@ This view contains the login page for staff to access the admin dashboard.-->
 <title>Login</title>
 <!-- Import Google Fonts for consistent typography -->
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="/notifications.js" defer></script>
+<script src="/confirmations.js" defer></script>
 <style>
 /* PAGE LAYOUT AND STYLING */
 body{background:linear-gradient(180deg,#fffefa 0%, #f6f9ff 100%);font-family:'Nunito', Arial, sans-serif;margin:0;padding:22px;color:#222}
@@ -20,17 +22,31 @@ img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max
 .navbar-actions{display:flex; gap:8px; padding:8px 16px; margin-left:auto}
 
 /* LOGIN FORM CONTAINER */
-.container{max-width:420px; margin:40px auto; background:#fff; padding:26px; border-radius:10px; box-shadow:0 10px 30px rgba(11,63,136,0.06)}
+.container{max-width:420px; margin:40px auto; background:#fff; padding:30px; border-radius:10px; box-shadow:0 10px 30px rgba(11,63,136,0.06)}
 h2{text-align:center;color:#d6336c;font-family:'Fredoka', sans-serif}
 
 /* LOGIN FORM INPUTS */
-input{width:100%;padding:12px;margin-bottom:14px;border:1px solid #e6e9ef;border-radius:8px}
+input{width:100%;padding:12px;margin-bottom:14px;border:1px solid #e5e7eb;border-radius:6px;box-sizing:border-box;font-family:inherit;transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1);background-color:#fafafa}
+input:hover{background-color:#fff;border-color:#bfdbfe}
+input:focus{outline:none;border-color:#0b63ff;box-shadow:0 0 0 4px rgba(11,99,255,0.1);background-color:#fff}
 
 /* LOGIN SUBMIT BUTTON */
-.btn-submit{width:100%;padding:12px;background:linear-gradient(135deg,#ff8fab,#d6336c);color:#fff;border:none;border-radius:8px;font-weight:800; cursor: pointer;}
+.btn-submit{width:100%;padding:12px;background:linear-gradient(135deg,#ff8fab,#d6336c);color:#fff;border:none;border-radius:6px;font-weight:800; cursor: pointer; height: 48px; font-size: 16px;transition:all 0.3s cubic-bezier(0.4, 0, 0.2, 1)}
+.btn-submit:hover{transform:translateY(-2px);box-shadow:0 6px 16px rgba(214,51,108,0.3)}
+.btn-submit:active{transform:translateY(0);box-shadow:0 2px 8px rgba(214,51,108,0.2)}
+.btn-submit:focus{outline:2px solid #fff;outline-offset:2px}
 
 /* ERROR MESSAGE DISPLAY */
 .error{color:#ef4444;text-align:center;margin-bottom:12px}
+
+@media (max-width: 640px) {
+    body { padding: 12px; }
+    .container { max-width: 100%; margin: 20px auto; }
+    h2 { font-size: 22px; }
+    input { font-size: 16px; padding: 14px; }
+    .btn-submit { height: 52px; }
+    table { margin: 0; }
+}
 </style>
 </head>
 <body>
@@ -56,6 +72,7 @@ input{width:100%;padding:12px;margin-bottom:14px;border:1px solid #e6e9ef;border
     
     <!-- LOGIN FORM - submits username and password to server -->
     <form action="/login" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         <input type="text" name="username" placeholder="Username" required>
         <input type="password" name="password" placeholder="Password" required>
         <button type="submit" class="btn-submit">Login</button>

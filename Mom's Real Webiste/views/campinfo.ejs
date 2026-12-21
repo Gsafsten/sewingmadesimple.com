@@ -1,0 +1,699 @@
+<!--Garrett Safsten, Will Knudson, Willard Richards, and Logan Johnson
+This view contains the camp info.-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Camp Info - Sewing Camp</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="/notifications.js" defer></script>
+<script src="/confirmations.js" defer></script>
+
+<!-- STYLE: Page layout, navigation, and component styling for Camp Info page.
+     The rules below set the global theme, navbar, and container visuals. -->
+
+<style>
+/* Unified theme: professional + fun */
+body {
+    background: linear-gradient(180deg,#fffefa 0%, #f6f9ff 100%);
+    font-family: 'Nunito', Arial, sans-serif;
+    margin: 0;
+    padding: 20px;
+    color: #222;
+}
+
+/* Navigation Bar Styles */
+.navbar {
+    background: linear-gradient(135deg, #2a3d66 0%, #0b3d8a 100%);
+    padding: 0;
+    margin: 0 auto 20px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(11,63,136,0.06);
+    max-width: 900px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.navbar-brand {
+    display: none;
+}
+
+.navbar-menu {
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+}
+
+.navbar-item {
+    position: relative;
+}
+
+.navbar-item a {
+    display: block;
+    padding: 18px 16px;
+    color: #fff;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 14px;
+    transition: background-color 0.3s, color 0.3s;
+    border-bottom: 3px solid transparent;
+}
+
+.navbar-item a:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+    border-bottom-color: #ff8fab;
+}
+
+.navbar-item a.active {
+    border-bottom-color: #ff8fab;
+    color: #ffb8c8;
+}
+
+.navbar-actions {
+    display: flex;
+    gap: 8px;
+    padding: 8px 15px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+.btn-login {
+    display: none;
+    background: linear-gradient(135deg, #ff8fab, #d6336c);
+    color: #fff;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: box-shadow 0.3s, transform 0.2s;
+}
+
+.btn-login:hover {
+    box-shadow: 0 6px 16px rgba(214, 51, 108, 0.35);
+    transform: translateY(-2px);
+}
+
+.btn-admin {
+    background: linear-gradient(135deg, #0b63ff, #0452d4);
+    color: #fff;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: box-shadow 0.3s, transform 0.2s;
+}
+
+.btn-admin:hover {
+    box-shadow: 0 6px 16px rgba(11, 99, 255, 0.35);
+    transform: translateY(-2px);
+}
+
+.btn-logout {
+    background: linear-gradient(135deg, #ef4444, #dc2626);
+    color: #fff;
+    padding: 10px 18px;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 13px;
+    cursor: pointer;
+    transition: box-shadow 0.3s, transform 0.2s;
+}
+
+.btn-logout:hover {
+    box-shadow: 0 6px 16px rgba(239, 68, 68, 0.35);
+    transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+    .navbar {
+        flex-direction: column;
+    }
+    
+    .navbar-brand {
+        width: 100%;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .navbar-menu {
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .navbar-item a {
+        padding: 12px 12px;
+        font-size: 13px;
+    }
+    
+    .navbar-actions {
+        width: 100%;
+        padding: 12px 15px;
+        justify-content: center;
+    }
+}
+
+/* --- UPDATED ACCORDION STYLES FOR A FUN, SOFTER LOOK --- */
+.accordion {max-width:920px;margin:18px auto 36px;padding:0 14px}
+
+.accordion-item {
+    background:#fff;
+    border-radius: 15px; /* More rounded */
+    margin: 15px 0; /* More spacing between items */
+    box-shadow: 0 4px 12px rgba(100, 100, 200, 0.08); /* Softer shadow */
+    border: 1px solid #eef2ff;
+    overflow:hidden;
+    transition: transform 0.2s ease;
+}
+
+.accordion-item:hover {
+    transform: translateY(-2px); /* Slight lift on hover */
+    box-shadow: 0 6px 16px rgba(100, 100, 200, 0.12);
+}
+
+.accordion-header {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding: 18px 24px;
+    cursor:pointer;
+    /* Fun, soft gradient background */
+    background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+    border-bottom: 1px solid transparent;
+    transition: all 0.3s ease;
+}
+
+/* Change header color when active */
+.accordion-item:has(.accordion-panel.open) .accordion-header {
+    background: linear-gradient(135deg, #e0e7ff 0%, #c7d2fe 100%);
+    border-bottom: 1px solid #c7d2fe;
+}
+
+.accordion-header button {
+    all:unset;
+    cursor:pointer;
+    font-family:'Fredoka', sans-serif;
+    color: #4338ca; /* Indigo-700 (Softer than pure blue) */
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    flex-grow: 1;
+    user-select: none;
+}
+
+.accordion-panel {
+    padding: 20px 24px;
+    color: #4b5563; /* Gray-600 */
+    line-height: 1.7;
+    font-size: 16px;
+    display:none;
+    background: #fff;
+}
+
+.accordion-panel.open {
+    display:block;
+    animation: slideDown 0.3s ease-out;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Fun Toggle Icon */
+.accordion-toggle-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: #fff;
+    color: #6366f1; /* Indigo-500 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease, background-color 0.3s;
+    cursor: pointer;
+    user-select: none;
+}
+
+/* Rotate icon when open */
+.accordion-item:has(.accordion-panel.open) .accordion-toggle-icon {
+    transform: rotate(45deg);
+    background: #4338ca;
+    color: #fff;
+}
+
+/* List styling inside panels */
+.accordion-panel ul {
+    list-style-type: none;
+    padding-left: 10px;
+}
+
+.accordion-panel ul li {
+    margin-bottom: 8px;
+    position: relative;
+    padding-left: 25px;
+}
+
+.accordion-panel ul li::before {
+    content: '🧵'; /* Sewing emoji bullet! */
+    position: absolute;
+    left: 0;
+    font-size: 14px;
+    top: 2px;
+}
+
+.style13 {font-family:'Fredoka', sans-serif; font-weight:700; color:#d6336c; font-size:24px; text-align: center; margin-bottom: 30px;}
+table[width="700"]{margin:0 auto}
+img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max-width:552px;width:100%;height:auto}
+@media (max-width: 768px) {
+    .navbar { flex-direction: column; }
+    .navbar-menu { flex-wrap: wrap; justify-content: center; }
+    .navbar-item a { padding: 12px 12px; font-size: 13px; }
+    .navbar-actions { width: 100%; justify-content: center; }
+    body { padding: 10px; }
+    .container { padding: 15px; }
+    .style13 { font-size: 20px; margin-bottom: 20px; }
+    .accordion-header { padding: 12px; }
+    .accordion-header button { font-size: 16px; }
+    .accordion-panel { padding: 15px; font-size: 15px; }
+    .accordion-toggle-icon { width: 28px; height: 28px; font-size: 16px; }
+}
+
+/* ============================================
+   PRINT STYLES (Principle 12 - Print & PDF)
+   ============================================ */
+@media print {
+    /* Hide non-essential elements */
+    nav, .navbar, .navbar-actions, .btn-login, .btn-logout, 
+    .accordion-toggle-icon, script {
+        display: none !important;
+    }
+
+    /* Optimize page for printing */
+    body {
+        background: white;
+        margin: 0;
+        padding: 0.5in;
+        font-size: 10pt;
+        line-height: 1.4;
+        color: #000;
+    }
+
+    /* Page styling */
+    table {
+        width: 100%;
+        max-width: 7.5in;
+        border-collapse: collapse;
+    }
+
+    td {
+        padding: 0;
+    }
+
+    /* Main headings */
+    .style13 {
+        font-size: 18pt;
+        font-weight: bold;
+        margin: 0 0 0.2in 0;
+        page-break-after: avoid;
+        color: #000;
+    }
+
+    /* Section headings */
+    h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        margin: 0.2in 0 0.1in 0;
+        page-break-after: avoid;
+        color: #000;
+        border-bottom: 1pt solid #000;
+        padding-bottom: 0.05in;
+    }
+
+    /* Welcome and info boxes */
+    [style*="background: linear-gradient"],
+    [style*="background:"] {
+        background: white !important;
+        border: 1pt solid #000;
+        padding: 0.1in;
+        color: #000 !important;
+        page-break-inside: avoid;
+    }
+
+    /* Accordion styling for print */
+    .accordion {
+        margin: 0.15in 0;
+    }
+
+    .accordion-item {
+        page-break-inside: avoid;
+        margin-bottom: 0.2in;
+        border: 1pt solid #999;
+    }
+
+    .accordion-header {
+        background: #e0e0e0;
+        padding: 0.1in;
+        border-bottom: 1pt solid #999;
+        page-break-after: avoid;
+    }
+
+    .accordion-header button {
+        font-weight: bold;
+        font-size: 10pt;
+        color: #000;
+        background: none;
+        border: none;
+        text-align: left;
+        cursor: default;
+        padding: 0;
+        width: 100%;
+    }
+
+    .accordion-panel {
+        padding: 0.1in;
+        font-size: 9pt;
+        color: #000;
+        display: block !important;
+    }
+
+    .accordion-panel ul {
+        padding-left: 0.2in;
+        margin: 0.05in 0;
+    }
+
+    .accordion-panel li {
+        margin-bottom: 0.03in;
+    }
+
+    .accordion-panel p {
+        margin: 0.05in 0;
+    }
+
+    /* Instructor credentials section */
+    [style*="grid-template-columns"] {
+        display: block !important;
+    }
+
+    /* List styling */
+    ul {
+        margin: 0.1in 0;
+        padding-left: 0.2in;
+    }
+
+    li {
+        margin-bottom: 0.05in;
+        font-size: 9pt;
+    }
+
+    /* Paragraph spacing */
+    p {
+        margin: 0.05in 0;
+        font-size: 9pt;
+    }
+
+    /* Strong emphasis */
+    strong {
+        font-weight: bold;
+    }
+
+    em {
+        font-style: italic;
+    }
+
+    /* Links - show URL in print */
+    a[href]:after {
+        content: " (" attr(href) ")";
+        font-size: 8pt;
+        color: #333;
+    }
+
+    a[href^="javascript"]:after {
+        content: "";
+    }
+
+    /* Print page control */
+    @page {
+        margin: 0.5in;
+        @bottom-center {
+            content: "Camp Information - Page " counter(page) " of " counter(pages);
+            font-size: 8pt;
+        }
+        @bottom-right {
+            content: "www.sewingmadesimpleforkids.com";
+            font-size: 8pt;
+        }
+    }
+
+    /* Remove shadows and gradients */
+    * {
+        box-shadow: none !important;
+        background-image: none !important;
+    }
+
+    /* Footer info */
+    footer {
+        display: block !important;
+        margin-top: 0.3in;
+        padding-top: 0.1in;
+        border-top: 1pt solid #000;
+        font-size: 8pt;
+        text-align: center;
+    }
+}
+</style>
+
+<script>
+// Accordion functionality for Camp Info page
+document.addEventListener('DOMContentLoaded', function(){ 
+    const accordion = document.querySelector('.accordion');
+    
+    if (!accordion) {
+        console.error('Accordion element not found');
+        return;
+    }
+    
+    const items = accordion.querySelectorAll('.accordion-item');
+    console.log('✓ Found', items.length, 'accordion items');
+    
+    items.forEach((item, index) => {
+        const header = item.querySelector('.accordion-header');
+        const panel = item.querySelector('.accordion-panel');
+        
+        if (!header || !panel) {
+            console.warn('Item', index, 'missing header or panel');
+            return;
+        }
+        
+        // Single click handler on header that works for any click within it
+        header.addEventListener('click', function(e) {
+            const isOpen = panel.classList.contains('open');
+            
+            // Close ALL accordion panels
+            accordion.querySelectorAll('.accordion-panel').forEach(p => {
+                p.classList.remove('open');
+            });
+            
+            // Open this panel if it was closed
+            if (!isOpen) {
+                panel.classList.add('open');
+            }
+        });
+    });
+});
+</script>
+
+</head>
+<body>
+
+<table border="0" cellspacing="0" cellpadding="0" width="700">
+<tr>
+<td colspan="16"><img src="/images/SewingMadeSimpleForKidsBanner.png" width="552" height="100" alt="Sewing Made Simple for Kids Banner"></td>
+<td rowspan="2" colspan="4"></td>
+<td></td>
+</tr>
+<tr>
+<td colspan="16"></td>
+<td></td>
+</tr>
+
+<tr>
+<td colspan="18"></td>
+<td></td>
+</tr>
+</table>
+
+<nav class="navbar" role="navigation" aria-label="Main">
+    <ul class="navbar-menu">
+        <li class="navbar-item"><a href="/">Home</a></li>
+        <li class="navbar-item"><a href="/campinfo">Camp Info</a></li>
+        <li class="navbar-item"><a href="/campschedule">Schedule</a></li>
+        <li class="navbar-item"><a href="/registrations">Registration</a></li>
+        <li class="navbar-item"><a href="/contactus">Contact</a></li>
+    </ul>
+    <div class="navbar-actions">
+        <% if (user) { %>
+            <a href="/admin" class="btn-admin">Admin</a>
+            <a href="/logout" class="btn-logout">Logout</a>
+        <% } else { %>
+            <a href="/login" class="btn-login">Login</a>
+        <% } %>
+    </div>
+</nav>
+
+<table border="0" cellspacing="0" cellpadding="0" width="700">
+    <tr>
+        <td bgcolor="#ffffff" valign="top" colspan="18" style="padding: 25px;">
+            <p class="style13">🧵 Everything You Need to Know About Camp</p>
+
+            <!-- WELCOME MESSAGE -->
+            <div style="background: linear-gradient(135deg, #fff5f7 0%, #ffe6eb 100%); border-radius: 12px; padding: 20px; margin-bottom: 24px; border-left: 4px solid #d6336c;">
+                <p style="color: #d6336c; font-size: 15px; line-height: 1.6; margin: 0;">🎆 <strong>Welcome, future sewers!</strong> Whether this is your first time picking up a needle or you're an experienced crafter, we have the perfect camp experience for you. Read below to find answers to common questions and learn what to expect!</p>
+            </div>
+
+            <!-- TWO OFFERINGS EXPLANATION -->
+            <div style="background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%); border-radius: 12px; padding: 24px; margin-bottom: 30px; border-left: 4px solid #667eea;">
+                <h2 style="font-family: 'Fredoka', sans-serif; color: #2a3d66; font-size: 20px; margin: 0 0 12px 0;">⚡ Two Ways to Learn Sewing</h2>
+                <p style="color: #555; font-size: 15px; line-height: 1.6; margin: 10px 0;">
+                    <strong>📅 Summer Week-Long Camps:</strong> Jump into an amazing 5-day experience! With morning (9:30-11:30 AM) or afternoon (1:00-3:00 PM) sessions, you'll create multiple projects, build lasting skills, and make new sewing friends.
+                </p>
+                <p style="color: #555; font-size: 15px; line-height: 1.6; margin: 10px 0;">
+                    <strong>🃔 One-Time Classes (Year-Round):</strong> Want to test the waters? Drop in for single, fun, bite-sized classes during spring and fall. No long commitment — just pure sewing joy!
+                </p>
+            </div>
+
+            <!-- INSTRUCTOR CREDENTIALS & TRUST (Principle 11) -->
+            <div style="background: linear-gradient(135deg, #fef3f2 0%, #fef5e7 100%); border-radius: 12px; padding: 24px; margin-bottom: 30px; border-left: 4px solid #f97316;">
+                <h2 style="font-family: 'Fredoka', sans-serif; color: #2a3d66; font-size: 20px; margin: 0 0 12px 0;">✨ Who Is Mrs. Jen?</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start;">
+                    <div>
+                        <p style="color: #555; font-size: 15px; line-height: 1.6; margin: 0 0 12px 0;">
+                            <strong>Mrs. Jen brings over 20 years of experience teaching kids to sew</strong>. Her passion is making sewing accessible, fun, and confidence-building for beginners of all ages. Every camper leaves with new skills, completed projects they're proud of, and confidence to keep sewing at home.
+                        </p>
+                    </div>
+                    <div style="background: rgba(249, 115, 22, 0.08); border-radius: 8px; padding: 16px; text-align: center;">
+                        <div style="font-size: 64px; margin-bottom: 12px;">🧵</div>
+                        <p style="font-weight: 600; color: #2a3d66; margin: 0 0 8px 0;">Teaching Sewing with Passion</p>
+                        <p style="color: #666; font-size: 14px; margin: 0;">
+                            Parent-trusted | Child-safe | Creative & Encouraging
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion" role="tablist" aria-label="Camp FAQs">
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <button type="button">What skills will I learn at a sewing class or camp?</button>
+                        <div class="accordion-toggle-icon">+</div>
+                    </div>
+                    <div class="accordion-panel">
+                        <ul>
+                            <li>How To Use A Sewing Machine</li>
+                            <li>Sewing Safety</li>
+                            <li>How To Pin</li>
+                            <li>How To Cut</li>
+                            <li>How To Straight Stitch</li>
+                            <li>How To Zig Zag Stitch</li>
+                            <li>Fabric</li>
+                            <li>Patterns</li>
+                            <li>Measuring Techniques</li>
+                            <li>Basic Stitches By Hand</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <button type="button">What projects will your child work on?</button>
+                        <div class="accordion-toggle-icon">+</div>
+                    </div>
+                    <div class="accordion-panel">
+                        <p><strong>Week-Long Camps:</strong> Your child will work on and make four different projects during the week.</p>
+                        <p><strong>Single Classes:</strong> Your child will design, create, and complete one project during their class session.</p>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <button type="button">How many campers are in each session?</button>
+                        <div class="accordion-toggle-icon">+</div>
+                    </div>
+                    <div class="accordion-panel">
+                        <p>Because 1 on 1 interaction works most effectively with this type of skill development, sessions are limited to 7-8 students per session.</p>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <button type="button">What days of the week and at what times will the camp sessions be held?</button>
+                        <div class="accordion-toggle-icon">+</div>
+                    </div>
+                    <div class="accordion-panel">
+                        <p>Each camp session will be held for one week: Monday - Friday.</p>
+                        <p>Time of each day's session: 9:30-11:30 AM or 1:00 PM - 3:00 PM depending on the week you choose to attend.</p>
+                        <p><em>For availability of individual single sessions held throughout the year, please visit our schedule page.</em></p>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <button type="button">What equipment and supplies will your child need to participate?</button>
+                        <div class="accordion-toggle-icon">+</div>
+                    </div>
+                    <div class="accordion-panel">
+                        <p>All equipment, sewing tools and patterns are provided for your child.</p>
+                        <p>A list of supplies and materials for each project will be provided upon registration. Your child will need to supply material, thread, and other notions for each project. You don't need to spend much; check your fabric stash or ask relatives.</p>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <button type="button">How much does the camp cost?</button>
+                        <div class="accordion-toggle-icon">+</div>
+                    </div>
+                    <div class="accordion-panel">
+                        <p>The cost of the camp is $125 for a full week.</p>
+                        <p>4th of July week of camp is 4 days: $100.</p>
+                        <p>If you sign up before May 10, 2024, discounted pricing applies: $115 (full week) or $90 (4th of July week).</p>
+                    </div>
+                </div>
+
+                <div class="accordion-item">
+                    <div class="accordion-header">
+                        <button type="button">Where is the camp located?</button>
+                        <div class="accordion-toggle-icon">+</div>
+                    </div>
+                    <div class="accordion-panel">
+                        <p>The instructor's home is located in Mount Airy behind Sam Hill Estates (Harvest Ridge community) across from the Rattlewood Golf Course on Penn Shop Rd.</p>
+                        <p>Directions to the camp location will be given after registration has been confirmed.</p>
+                    </div>
+                </div>
+            </div>
+        </td>
+    </tr>
+</table>
+
+<!-- EASTER EGG FOOTER - Admin link hidden in plain sight -->
+<footer style="text-align: center; padding: 25px; margin-top: 30px; color: #999; font-size: 12px;">
+    <a href="/login" style="color: #999; text-decoration: none; cursor: pointer;">© 2026 Jenny's Sewing Camp. All Rights Reserved.</a>
+</footer>
+
+</body>
+</html>

@@ -12,6 +12,8 @@ This view contains the camp schedule and the admin has the ability to add, edit,
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="/notifications.js" defer></script>
+<script src="/confirmations.js" defer></script>
 
 <!-- STYLE: Page styles for schedule listing and admin controls. 
     This block contains navbar, table and responsive rules. -->
@@ -195,14 +197,44 @@ body {
         padding: 12px 15px;
         justify-content: center;
     }
+    .container { padding: 12px; }
+    .tab-btn { padding: 10px 16px; font-size: 14px; }
+    .schedule-table { font-size: 12px; }
+    .schedule-table th, .schedule-table td { padding: 12px 8px; }
+    .btn-schedule-add { padding: 8px 12px; font-size: 12px; }
+    .btn-register { padding: 12px 20px; font-size: 14px; height: 44px; }
 }
-.style13 {font-family:'Fredoka', sans-serif; font-weight:700; color:#d6336c; font-size:22px}
-.style14 {font-family:'Nunito', Arial, sans-serif; color:#475569; font-size: 16px; line-height: 1.5;}
+.style13 {font-family:'Fredoka', sans-serif; font-weight:700; color:#d6336c; font-size:22px; text-align: center;}
+.style14 {font-family:'Nunito', Arial, sans-serif; color:#475569; font-size: 16px; line-height: 1.5; text-align: center;}
 table[width="700"] {
     padding: 25px;
     margin: 0 auto;
 }
 img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max-width:552px;width:100%;height:auto}
+
+/* Hide login button from navbar */
+.btn-login { display: none; }
+
+/* Register button styling - green gradient for CTA */
+.btn-register {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    padding: 12px 30px;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: box-shadow 0.3s, transform 0.2s;
+    display: inline-block;
+    margin: 10px 0;
+}
+
+.btn-register:hover {
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4);
+    transform: translateY(-2px);
+}
 
 /* Status Colors for Table */
 .status-open { color: #10b981; font-weight: 800; background: #ecfdf5; padding: 4px 8px; border-radius: 12px; font-size: 0.9em; }
@@ -302,6 +334,201 @@ img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max
     from { opacity: 0; transform: translateY(5px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* ============================================
+   PRINT STYLES (Principle 12 - Print & PDF)
+   ============================================ */
+@media print {
+    /* Hide non-essential elements */
+    nav, .navbar, .navbar-actions, .btn-login, .btn-logout,
+    .btn-register, button, script, .calendar-navigation,
+    .month-selector, .search-box, .filter-controls {
+        display: none !important;
+    }
+
+    /* Optimize page for printing */
+    body {
+        background: white;
+        margin: 0;
+        padding: 0.5in;
+        font-size: 10pt;
+        line-height: 1.4;
+        color: #000;
+    }
+
+    /* Schedule table optimization */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.2in 0;
+    }
+
+    td, th {
+        border: 1pt solid #999;
+        padding: 0.1in 0.15in;
+        font-size: 9pt;
+    }
+
+    th {
+        background: #e0e0e0;
+        font-weight: bold;
+        text-align: center;
+    }
+
+    tr:nth-child(even) {
+        background: #f5f5f5;
+    }
+
+    /* Session card styling */
+    .session-card, .schedule-item {
+        page-break-inside: avoid;
+        border: 1pt solid #999;
+        margin: 0.1in 0;
+        padding: 0.1in;
+        background: white !important;
+    }
+
+    .session-time, .session-title {
+        font-weight: bold;
+        font-size: 10pt;
+        color: #000;
+    }
+
+    .session-details, .session-description {
+        font-size: 8pt;
+        margin: 0.05in 0;
+    }
+
+    /* Calendar view for print */
+    .calendar-grid, .year-grid, [class*="grid"] {
+        display: block !important;
+        width: 100%;
+    }
+
+    .calendar-day, .year-item, [class*="day"], [class*="item"] {
+        page-break-inside: avoid;
+        border: 1pt solid #999;
+        padding: 0.1in;
+        margin: 0.05in;
+        display: inline-block;
+        width: calc(33% - 0.1in);
+    }
+
+    /* Headings */
+    h1, h2, h3 {
+        font-size: 14pt;
+        margin: 0.2in 0 0.1in 0;
+        page-break-after: avoid;
+        color: #000;
+    }
+
+    h2 {
+        border-bottom: 2pt solid #000;
+        padding-bottom: 0.05in;
+    }
+
+    /* Print header */
+    .print-header {
+        text-align: center;
+        margin-bottom: 0.3in;
+        border-bottom: 2pt solid #0b63ff;
+        padding-bottom: 0.1in;
+    }
+
+    .print-header h1 {
+        margin: 0;
+        color: #2a3d66;
+    }
+
+    .print-header p {
+        margin: 0.05in 0;
+        font-size: 8pt;
+    }
+
+    /* Availability indicator */
+    .available, .available-session {
+        color: #10b981;
+        font-weight: bold;
+    }
+
+    .full, .full-session {
+        color: #ef4444;
+        font-weight: bold;
+    }
+
+    /* Information boxes */
+    .info-box, [style*="background: linear-gradient"] {
+        border: 1pt solid #000;
+        background: white !important;
+        color: #000 !important;
+        padding: 0.1in;
+        page-break-inside: avoid;
+    }
+
+    /* Links in print */
+    a {
+        text-decoration: underline;
+        color: #000;
+    }
+
+    a[href]:after {
+        content: "";
+    }
+
+    /* Spacing between sections */
+    .section-break {
+        page-break-before: always;
+    }
+
+    /* Print footer and page info */
+    @page {
+        margin: 0.5in;
+        @bottom-center {
+            content: "Camp Schedule - Page " counter(page) " of " counter(pages);
+            font-size: 8pt;
+        }
+        @bottom-left {
+            content: "Printed: " string(print-date);
+            font-size: 8pt;
+        }
+        @bottom-right {
+            content: string(camp-info);
+            font-size: 8pt;
+        }
+    }
+
+    /* Remove decorative elements */
+    * {
+        box-shadow: none !important;
+        background-image: none !important;
+    }
+
+    /* Tooltip should not print */
+    .tooltip {
+        display: none !important;
+    }
+
+    /* Legend/key for schedule */
+    .schedule-legend, .print-legend {
+        page-break-inside: avoid;
+        margin-top: 0.3in;
+        padding: 0.1in;
+        border-top: 1pt solid #000;
+        font-size: 8pt;
+    }
+
+    .legend-item {
+        margin: 0.05in 0;
+        display: inline-block;
+        margin-right: 0.3in;
+    }
+
+    /* Ensure readability */
+    body, p, span, div {
+        color: #000 !important;
+        background: white !important;
+    }
+}
 </style>
 
 </head>
@@ -346,11 +573,35 @@ img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max
     </div>
 </nav>
 
+<!-- BREADCRUMB NAVIGATION -->
+<div style="max-width: 900px; margin: 0 auto 20px; padding: 12px 20px; background: rgba(255, 255, 255, 0.6); border-radius: 8px; font-size: 14px;">
+    <a href="/" style="color: #0b63ff; text-decoration: none; font-weight: 600;">Home</a>
+    <span style="margin: 0 8px; color: #999;">→</span>
+    <span style="color: #222;">Camp Schedule</span>
+</div>
+
 <table border="0" cellspacing="0" cellpadding="0" width="700">
     <tr>
         <td bgcolor="#ffffff" valign="top" colspan="18">
             <p class="style13">Camp Schedule</p>
+            <div style="text-align: center; margin-bottom: 20px;">
+                <a href="/register" class="btn-register">Register for Camp</a>
+            </div>
             <p class="style14">Our camp offers a structured schedule with a mix of instructional sessions, creative project time, and fun breaks. Select a holiday tab below to see specific schedules.</p>
+
+            <!-- TWO OFFERINGS CLARIFICATION -->
+            <div style="background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%); border-radius: 12px; padding: 20px; margin-bottom: 25px; border-left: 4px solid #667eea;">
+                <div style="display: flex; gap: 30px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 250px;">
+                        <h3 style="color: #2a3d66; margin: 0 0 8px 0; font-family: 'Fredoka', sans-serif;">☀️ Summer Week-Long Camps</h3>
+                        <p style="color: #555; font-size: 14px; margin: 0; line-height: 1.5;">Monday-Friday, 9:30am-11:30am or 1:00pm-3:00pm. Perfect for a deep dive into sewing with multiple projects.</p>
+                    </div>
+                    <div style="flex: 1; min-width: 250px;">
+                        <h3 style="color: #2a3d66; margin: 0 0 8px 0; font-family: 'Fredoka', sans-serif;">📚 Year-Round One-Time Classes</h3>
+                        <p style="color: #555; font-size: 14px; margin: 0; line-height: 1.5;">Single sessions during spring, fall, holidays. Great for trying sewing or learning specific projects.</p>
+                    </div>
+                </div>
+            </div>
 
             <div class="tab-container">
                 <button class="tab-btn active" data-tab="All" onclick="filterSchedule('All')">All</button>
@@ -426,6 +677,7 @@ img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max
                                     <td style="white-space: nowrap;">
                                         <a href="/admin/schedule/edit/<%= session.Sessionid %>" class="btn-schedule-edit">Edit</a>
                                         <form action="/admin/schedule/delete/<%= session.Sessionid %>" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure? This will delete the session from the calendar.');">
+                                            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
                                             <button type="submit" class="btn-schedule-delete">Del</button>
                                         </form>
                                     </td>
@@ -434,11 +686,23 @@ img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max
                             <% }); %>
                         <% } else { %>
                             <tr>
-                                <td colspan="<%= user ? 5 : 4 %>" style="text-align: center; padding: 30px;">No sessions scheduled at this time.</td>
+                                <td colspan="<%= user ? 5 : 4 %>" style="text-align: center; padding: 40px 20px;">
+                                    <div style="font-size: 40px; margin-bottom: 12px;">📅</div>
+                                    <div style="font-weight: 600; color: #2a3d66; font-size: 18px; margin-bottom: 8px;">No Sessions Scheduled Yet</div>
+                                    <div style="color: #64748b; font-size: 14px; line-height: 1.6; max-width: 500px; margin: 0 auto; margin-bottom: 16px;">
+                                        Sessions will be posted soon. Check back regularly for the latest camp schedule and availability.
+                                    </div>
+                                </td>
                             </tr>
                         <% } %>
                         <tr id="no-sessions-msg" style="display:none;">
-                            <td colspan="<%= user ? 5 : 4 %>" style="text-align: center; padding: 30px; color: #64748b;">No sessions found for this season.</td>
+                            <td colspan="<%= user ? 5 : 4 %>" style="text-align: center; padding: 40px 20px;">
+                                <div style="font-size: 40px; margin-bottom: 12px;">🔍</div>
+                                <div style="font-weight: 600; color: #2a3d66; font-size: 18px; margin-bottom: 8px;">No Sessions Found</div>
+                                <div style="color: #64748b; font-size: 14px;">
+                                    Try adjusting your filters or check another season.
+                                </div>
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -450,36 +714,39 @@ img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max
 </table>
 
 <style>
-/* Year calendar styles */
+/* Year calendar styles - Bubbly Theme */
 .calendar-wrapper{
     max-width:1000px; /* REDUCED WIDTH for smaller appearance */
     margin:22px auto;
-    padding:20px;
+    padding:25px;
     background:#fff;
-    border-radius:12px;
-    box-shadow:0 10px 30px rgba(11,63,136,0.04);
+    border-radius:16px;
+    box-shadow:0 15px 40px rgba(11,63,136,0.08);
 }
-.year-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;justify-items:start}
-.month-card{padding:10px;border-radius:8px;background:#fbfbfe;border:1px solid #eef2f6;width:100%;box-sizing:border-box}
-.month-title{font-weight:800;color:var(--nav-dark-1,#2a3d66);margin-bottom:8px;text-align:center; font-size: 14px;}
+.year-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;justify-items:start}
+.month-card{padding:14px;border-radius:12px;background:#fbfbfe;border:2px solid #eef2f6;width:100%;box-sizing:border-box;transition:all 0.3s ease;box-shadow:0 4px 12px rgba(11,63,136,0.05)}
+.month-card:hover{transform:translateY(-4px);box-shadow:0 8px 20px rgba(11,63,136,0.1);border-color:#d1fae5}
+.month-title{font-weight:800;color:var(--nav-dark-1,#2a3d66);margin-bottom:12px;text-align:center; font-size: 15px;letter-spacing:0.5px}
 
-/* Month Grid - Tight gap for continuous blocks */
-.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1px; background: #eee; border: 1px solid #eee;}
+/* Month Grid - Rounded spacing for bubbly feel */
+.month-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px; background: transparent; border: none;}
 
-.cal-weekday{font-weight:700;text-align:center;color:#475569;font-size:11px;margin-bottom: 4px; background: #fff;}
+.cal-weekday{font-weight:700;text-align:center;color:#64748b;font-size:11px;margin-bottom: 6px; background: transparent;text-transform:uppercase;letter-spacing:0.5px}
 
-/* Base Day Style - Compact */
+/* Base Day Style - Bubbly */
 .cal-day{
-    min-height:45px; /* REDUCED HEIGHT */
-    padding:2px;
+    min-height:48px; /* SLIGHTLY INCREASED */
+    padding:4px 3px;
     background:#fff;
     display:flex;
     flex-direction:column;
     position: relative;
     font-size: 12px;
+    border-radius:8px;
+    transition:all 0.2s ease;
 }
-.cal-day.outside{opacity:0.3; background: #f9f9f9;}
-.cal-day .date-num{font-weight:700; z-index: 2; margin-left: 2px;}
+.cal-day.outside{opacity:0.25; background: #f5f5f5;border-radius:8px}
+.cal-day .date-num{font-weight:700; z-index: 2; margin-left: 3px;margin-top:2px}
 
 /* THEME VARIABLES (Default is Summer/Green) */
 .calendar-wrapper {
@@ -496,45 +763,50 @@ img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max
 .calendar-wrapper.theme-all { --theme-bg: #d1fae5; --theme-border: #10b981; --theme-text: #065f46; } /* Default Green */
 
 
-/* AVAILABLE SESSIONS STYLE */
+/* AVAILABLE SESSIONS STYLE - Bubbly with shadow */
 .cal-day.session-open {
     background: var(--theme-bg);
     color: var(--theme-text);
+    box-shadow: 0 3px 8px rgba(16,185,129,0.15);
 }
 
 /* FULL SESSIONS STYLE (Always Grey) */
 .cal-day.session-full {
     background: #e2e8f0;
     color: #64748b;
-    opacity: 0.8;
+    opacity: 0.85;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.08);
 }
 
 .cal-day.session-open:hover, .cal-day.session-full:hover {
-    filter: brightness(0.95);
+    transform: scale(1.08);
     z-index: 10;
     cursor: pointer;
+    box-shadow: 0 6px 16px rgba(11,63,136,0.2);
 }
 
-/* Badge Logic */
+/* Badge Logic - Bubbly Badges */
 .session-badge{
     margin-top:auto;
-    background:#0b63ff;
+    background:#10b981;
     color:#fff;
-    padding:1px 4px;
-    border-radius:8px;
+    padding:3px 6px;
+    border-radius:10px;
     font-size:9px;
     font-weight:800;
     display:inline-block;
     align-self: flex-end;
-    margin-right: 2px;
-    margin-bottom: 2px;
+    margin-right: 3px;
+    margin-bottom: 3px;
+    box-shadow: 0 2px 6px rgba(16,185,129,0.25);
 }
 .session-badge.badge-full {
-    background: #64748b; 
+    background: #94a3b8;
+    box-shadow: 0 2px 6px rgba(148,163,184,0.25);
 }
 
-/* Tooltip */
-.tooltip{position:fixed;background:#0b3d8a;color:#fff;padding:10px 14px;border-radius:6px;font-size:13px;pointer-events:none;z-index:1200;display:none; line-height: 1.5; box-shadow: 0 4px 12px rgba(0,0,0,0.2);}
+/* Tooltip - Bubbly */
+.tooltip{position:fixed;background:#0b3d8a;color:#fff;padding:12px 16px;border-radius:10px;font-size:13px;pointer-events:none;z-index:1200;display:none; line-height: 1.6; box-shadow: 0 8px 24px rgba(11,63,136,0.35);}
 
 @media(max-width:1200px){.year-grid{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:900px){.year-grid{grid-template-columns:repeat(2,1fr)}}
@@ -543,14 +815,33 @@ img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max
 
 <div id="calWrapper" class="calendar-wrapper theme-all">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
-        <div style="font-size:18px;font-weight:800;color:#2a3d66"><span id="cal-title">2025 Session Calendar</span></div>
-        <div style="color:#475569; font-size:13px;">Colored = Open Spots | Grey = Full</div>
+        <div style="font-size:18px;font-weight:800;color:#2a3d66"><span id="cal-title" data-year=""></span></div>
+        <div style="display:flex;gap:20px;align-items:center;font-size:13px;color:#475569">
+            <div style="display:flex;align-items:center;gap:8px">
+                <div style="width:20px;height:20px;background:#10b981;border-radius:6px;box-shadow:0 2px 6px rgba(16,185,129,0.2)"></div>
+                <span>Open Spots</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px">
+                <div style="width:20px;height:20px;background:#e2e8f0;border-radius:6px;box-shadow:0 2px 6px rgba(0,0,0,0.1)"></div>
+                <span>Full</span>
+            </div>
+        </div>
     </div>
 
     <div class="year-grid" id="yearGrid"></div>
 </div>
 
 <div id="calTooltip" class="tooltip" role="tooltip" aria-hidden="true"></div>
+
+<!-- SESSION SELECTION MODAL - Shows when user clicks a date with multiple available sessions -->
+<div id="sessionSelectionModal" style="display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center; flex-direction: column;">
+    <div style="background: #fff; padding: 30px; border-radius: 10px; max-width: 500px; width: 90%; box-shadow: 0 10px 40px rgba(0,0,0,0.2);">
+        <h3 style="margin-top: 0; color: #2a3d66;">Select a Class to Register For</h3>
+        <p style="color: #666; margin-bottom: 20px;">Multiple classes are available on this date. Click one to proceed to registration:</p>
+        <div id="sessionSelectionList"></div>
+        <button onclick="document.getElementById('sessionSelectionModal').style.display='none'" style="margin-top: 15px; width: 100%; padding: 10px; background: #e5e7eb; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; color: #333;">Cancel</button>
+    </div>
+</div>
 
 <!-- SCRIPT: Calendar rendering and schedule filtering (uses server-provided sessions data) -->
 <script>
@@ -587,8 +878,9 @@ function filterSchedule(season) {
     else noMsg.style.display = 'none';
 
     // Update Header
+    const currentYear = new Date().getFullYear();
     document.getElementById('schedule-heading').textContent = season === 'All' ? 'All Schedules:' : season + ' Schedule:';
-    document.getElementById('cal-title').textContent = season === 'All' ? '2025 Session Calendar' : '2025 ' + season + ' Calendar';
+    document.getElementById('cal-title').textContent = season === 'All' ? currentYear + ' Session Calendar' : currentYear + ' ' + season + ' Calendar';
 
     // C. Update Calendar Theme
     const wrapper = document.getElementById('calWrapper');
@@ -618,11 +910,16 @@ function formatTimeJS(t) {
     return `${hours}:${minutes} ${ampm}`;
 }
 
+let globalSessionsByDate = new Map(); // Global map to store sessions by date
+let globalSessionsData = {}; // Global map to store full session data by Sessionid
+
 function renderCalendarData(data) {
     const sessions = [];
     
-    // Process data into daily blocks
+    // Process data into daily blocks and store full session objects
     data.forEach(item => {
+        globalSessionsData[item.Sessionid] = item; // Store full session object
+        
         let current = new Date(item.startdate);
         const end = new Date(item.enddate);
         const timeString = `${formatTimeJS(item.starttime)}-${formatTimeJS(item.endtime)}`;
@@ -637,29 +934,33 @@ function renderCalendarData(data) {
 
             sessions.push({
                 date: ymd,
+                sessionId: item.Sessionid,
                 session: item.Sessionname,
                 time: timeString,
+                starttime: item.starttime,
                 enrolled: enrolled,
-                max: max
+                max: max,
+                season: item.season || 'Summer'
             });
             current.setDate(current.getDate() + 1);
         }
     });
 
-    const sessionMap = new Map();
+    globalSessionsByDate = new Map();
     sessions.forEach(s => { 
         if (!s.date) return; 
         const key = s.date; 
-        if (!sessionMap.has(key)) sessionMap.set(key, []); 
-        sessionMap.get(key).push(s); 
+        if (!globalSessionsByDate.has(key)) globalSessionsByDate.set(key, []); 
+        globalSessionsByDate.get(key).push(s); 
     });
 
     const container = document.getElementById('yearGrid');
     container.innerHTML = ''; // Clear existing
     
-    // Render 12 months for 2025
+    // Render 12 months for current year
+    const currentYear = new Date().getFullYear();
     for (let m=0;m<12;m++){ 
-        const monthCard = buildMonth(2025, m, sessionMap); 
+        const monthCard = buildMonth(currentYear, m, globalSessionsByDate); 
         container.appendChild(monthCard); 
     } 
 }
@@ -687,8 +988,8 @@ function buildMonth(year, monthIndex, sessionMap){
         const ymd = date.toISOString().slice(0,10);
         el.innerHTML = `<div class="date-num">${d}</div>`;
         
-        if (sessionMap.has(ymd)){
-            const sessionsForDay = sessionMap.get(ymd);
+        if (globalSessionsByDate.has(ymd)){
+            const sessionsForDay = globalSessionsByDate.get(ymd);
             let availableSessionsCount = 0;
             let tooltipContent = `<strong>${ymd}</strong><br>`;
             
@@ -704,10 +1005,17 @@ function buildMonth(year, monthIndex, sessionMap){
 
             if (availableSessionsCount > 0) {
                 el.classList.add('session-open');
+                el.style.cursor = 'pointer';
                 const badge = document.createElement('div'); 
                 badge.className='session-badge'; 
                 badge.textContent = availableSessionsCount; 
                 el.appendChild(badge);
+                
+                // Add click handler to register for this date
+                el.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    showSessionSelectionModal(ymd, sessionsForDay);
+                });
             } else {
                 el.classList.add('session-full');
                 const badge = document.createElement('div'); 
@@ -748,10 +1056,64 @@ function hideTooltip(){
     tip.style.display='none'; 
     tip.setAttribute('aria-hidden','true'); 
 }
+
+// Handle calendar date clicks - show modal to select session or redirect to registration
+function showSessionSelectionModal(dateStr, sessionsForDay) {
+    const availableSessions = sessionsForDay.filter(s => s.enrolled < s.max);
+    
+    if (availableSessions.length === 0) {
+        alert('All sessions for this date are full');
+        return;
+    }
+    
+    if (availableSessions.length === 1) {
+        // Only one session - redirect directly to registration with pre-fill
+        redirectToRegistration(dateStr, availableSessions[0]);
+        return;
+    }
+    
+    // Multiple sessions - show modal to select
+    const modal = document.getElementById('sessionSelectionModal');
+    const sessionList = document.getElementById('sessionSelectionList');
+    
+    sessionList.innerHTML = availableSessions.map(sess => `
+        <div style="margin-bottom: 12px; padding: 12px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 6px; cursor: pointer;" 
+             onclick="redirectToRegistration('${dateStr}', ${JSON.stringify(sess).replace(/'/g, '&apos;')})">
+            <strong>${sess.session}</strong><br>
+            <span style="font-size: 13px; color: #666;">${sess.time} (${sess.enrolled}/${sess.max} filled)</span>
+        </div>
+    `).join('');
+    
+    modal.style.display = 'flex';
+}
+
+// Redirect to registration form with pre-filled date and session
+function redirectToRegistration(dateStr, session) {
+    const modal = document.getElementById('sessionSelectionModal');
+    modal.style.display = 'none';
+    
+    const url = `/register?date=${dateStr}&season=${encodeURIComponent(session.season)}&sessionId=${session.sessionId}&time=${session.starttime}`;
+    window.location.href = url;
+}
+
 document.addEventListener('mousemove',(ev)=>{ const tip = document.getElementById('calTooltip'); if (tip.style.display==='block') positionTooltip(ev); });
+
+// Close session selection modal when clicking outside
+window.addEventListener('click', function(e) {
+    const modal = document.getElementById('sessionSelectionModal');
+    if (e.target === modal) {
+        modal.style.display = 'none';
+    }
+});
 
 // Initialize with All
 filterSchedule('All');
 </script>
+
+<!-- EASTER EGG FOOTER - Admin link hidden in plain sight -->
+<footer style="text-align: center; padding: 25px; margin-top: 30px; color: #999; font-size: 12px;">
+    <a href="/login" style="color: #999; text-decoration: none; cursor: pointer;">© 2026 Jenny's Sewing Camp. All Rights Reserved.</a>
+</footer>
+
 </body>
 </html>

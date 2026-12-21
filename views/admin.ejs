@@ -10,6 +10,8 @@ The admin can also add personal notes.-->
 <meta charset="UTF-8">
 <title>Admin - Sewing Camp</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="/notifications.js" defer></script>
+<script src="/confirmations.js" defer></script>
 
 <!-- STYLE: Admin dashboard styling. Includes navbar, search, optimized table layout, and action buttons. -->
 <style>
@@ -29,7 +31,7 @@ body{
 /* Primary navigation */
 .navbar{
     background:linear-gradient(135deg,var(--nav-dark-1) 0%, var(--nav-dark-2) 100%);
-    padding:0; margin:0 auto 20px; border-radius:10px; box-shadow:0 6px 20px rgba(42,61,102,0.12);
+    padding:0; margin:0 auto 20px; border-radius:10px; box-shadow:0 10px 30px rgba(11,63,136,0.06);
     max-width:98%; /* Match container width */
     display:flex; align-items:center; justify-content:center; flex-wrap:wrap;
 }
@@ -56,54 +58,379 @@ body{
     max-width: 98%; 
     margin:10px auto; 
     background:#fff; 
-    padding:15px; 
+    padding:30px; 
     border-radius:10px; 
     box-shadow:0 10px 30px rgba(11,63,136,0.06)
 }
 
 .header-row{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px}
-.btn-add{background:var(--accent-1); color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:800; white-space: nowrap;}
-.btn-email{background:#7c3aed; color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:800; white-space: nowrap;}
+.btn-add{background:var(--accent-1); color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:800; white-space: nowrap; transition: all 0.2s; display:inline-flex; align-items:center; gap:6px;}
+.btn-add:hover{background:#0a52cc; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(11,99,255,0.3);}
+.btn-email{background:#7c3aed; color:#fff; padding:10px 18px; border-radius:8px; text-decoration:none; font-weight:800; white-space: nowrap; transition: all 0.2s; display:inline-flex; align-items:center; gap:6px;}
+.btn-email:hover{background:#6d28d9; transform: translateY(-2px); box-shadow: 0 4px 12px rgba(124,58,237,0.3);}
+
+/* Checkbox styling */
+input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    margin-right: 8px;
+}
+
+/* Selected row highlight */
+tbody tr.selected {
+    background-color: #ecfdf5;
+}
 
 /* Search Bar Styles */
 .search-container { margin-bottom: 20px; display: flex; gap: 10px; }
 .search-input { 
     flex-grow: 1; 
     padding: 10px 15px; 
-    border: 1px solid #ccc; 
+    border: 1px solid #e5e7eb; 
     border-radius: 6px; 
     font-size: 14px;
     font-family: inherit;
-    transition: border-color 0.2s;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: #fafafa;
+}
+.search-input:hover {
+    background-color: #fff;
+    border-color: #bfdbfe;
+}
+.search-input:focus {
+    outline: none;
+    border-color: #0b63ff;
+    box-shadow: 0 0 0 4px rgba(11,99,255,0.1);
+    background-color: #fff;
 }
 .search-input:focus { outline: none; border-color: var(--accent-1); box-shadow: 0 0 0 3px rgba(11,99,255,0.1); }
-.btn-search { background: var(--nav-dark-1); color: #fff; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; }
-.btn-clear { background: #e5e7eb; color: #4b5563; border: none; padding: 10px 15px; border-radius: 6px; font-weight: bold; text-decoration: none; }
-
-/* --- OPTIMIZED TABLE STYLES --- */
-.admin-table{
-    width:100%; 
-    border-collapse:collapse; 
-    font-size:13px; /* Slightly smaller text to fit more */
-    margin-bottom: 30px;
-    table-layout: auto; /* Allow auto sizing based on content */
+.btn-search { 
+    background: var(--nav-dark-1); 
+    color: #fff; 
+    border: none; 
+    padding: 10px 20px; 
+    border-radius: 6px; 
+    font-weight: bold; 
+    cursor: pointer; 
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-search:hover {
+    background: #1a2d52;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(42,61,102,0.2);
+}
+.btn-clear { 
+    background: #e5e7eb; 
+    color: #4b5563; 
+    border: none; 
+    padding: 10px 15px; 
+    border-radius: 6px; 
+    font-weight: bold; 
+    text-decoration: none; 
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+.btn-clear:hover {
+    background: #d1d5db;
+    transform: translateY(-1px);
 }
 
-.admin-table th, .admin-table td {
-    padding: 8px 6px; /* Tight padding */
-    border-bottom:1px solid #f1f5f9; 
-    text-align:left; 
-    vertical-align:top;
+/* --- FLEXIBLE MULTI-ROW REGISTRATION LAYOUT --- */
+.registrations-container {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
-.admin-table th{background:#fbfbfe; color:var(--nav-dark-1); font-weight:800}
+.registration-card {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: box-shadow 0.2s;
+}
+
+.registration-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+/* Row 1: Compact header info that fits on one line */
+.reg-row-1 {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.reg-select {
+    display: flex;
+    align-items: center;
+}
+
+.reg-select input {
+    cursor: pointer;
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}
+
+.reg-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 60px;
+}
+
+.reg-name {
+    font-weight: 700;
+    color: #2a3d66;
+    font-size: 16px;
+    flex-shrink: 0;
+}
+
+.reg-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+    color: #555;
+    font-size: 13px;
+}
+
+.reg-meta-item {
+    display: flex;
+    gap: 4px;
+    white-space: nowrap;
+}
+
+.reg-meta-item strong {
+    color: #2a3d66;
+}
+
+/* Row 2: Special Requests only */
+.reg-row-2 {
+    display: block;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 14px;
+}
+
+.reg-info-block {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.reg-info-label {
+    font-weight: 600;
+    color: #2a3d66;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #64748b;
+}
+
+.reg-info-value {
+    color: #333;
+    word-break: break-word;
+    line-height: 1.4;
+}
+
+.reg-info-value a {
+    color: #0b63ff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.reg-info-value a:hover {
+    text-decoration: underline;
+}
+
+/* Row 3: Session details & notes & waiver & registered */
+.reg-row-3 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid #f3f4f6;
+    font-size: 14px;
+}
+
+.reg-session {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 14px;
+}
+
+.reg-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.notes-input {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    padding: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+    min-height: 60px;
+    box-sizing: border-box;
+    line-height: 1.4;
+}
+
+.notes-input:focus {
+    outline: none;
+    border-color: var(--accent-1);
+    box-shadow: 0 0 0 2px rgba(11,99,255,0.1);
+}
+
+.char-counter {
+    font-size: 10px;
+    color: #9ca3af;
+    text-align: right;
+}
+
+/* Row 4: Projects (thumbnail cards) */
+.reg-projects {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 12px;
+}
+
+.reg-projects:empty {
+    display: none;
+}
+
+.project-thumbnail {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100px;
+    text-align: center;
+    padding: 10px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    background: #f9fafb;
+    transition: all 0.2s;
+}
+
+.project-thumbnail:hover {
+    background: #f0fdf4;
+    border-color: #10b981;
+    box-shadow: 0 2px 8px rgba(16,185,129,0.1);
+}
+
+.project-image {
+    width: 80px;
+    height: 80px;
+    object-fit: cover;
+    border-radius: 4px;
+    background: #e5e7eb;
+}
+
+.project-name {
+    font-weight: 600;
+    font-size: 12px;
+    color: #2a3d66;
+    word-break: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    height: 32px;
+}
+
+.project-category {
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-weight: 600;
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+@media (max-width: 768px) {
+    .reg-row-1 {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .reg-meta {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+    
+    .reg-row-3 {
+        grid-template-columns: 1fr;
+    }
+    
+    .registrations-container {
+        gap: 12px;
+    }
+    
+    .registration-card {
+        padding: 12px;
+    }
+}
 
 /* Buttons */
-.action-btn{padding:4px 8px; border-radius:4px; color:#fff; text-decoration:none; font-size:11px; border:none; cursor:pointer;}
-.btn-edit{background:#f59e0b}
-.btn-delete{background:#ef4444}
+.action-btn{
+    padding: 8px 14px; 
+    border-radius: 6px; 
+    color: #fff; 
+    text-decoration: none; 
+    font-size: 12px; 
+    border: none; 
+    cursor: pointer; 
+    font-weight: 600;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+}
+.action-btn:hover { 
+    transform: translateY(-1px); 
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15); 
+}
+.action-btn-container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: auto;
+}
+.btn-edit { background: #f59e0b; }
+.btn-edit:hover { background: #d97706; }
+.btn-delete { background: #ef4444; }
+.btn-delete:hover { background: #dc2626; }
 .btn-approve { background: #10b981; }
+.btn-approve:hover { background: #059669; }
 .btn-reject { background: #ef4444; }
+.btn-reject:hover { background: #dc2626; }
+.btn-approve { background: #10b981; }
+.btn-approve:hover { background: #059669; }
+.btn-reject { background: #ef4444; }
+.btn-reject:hover { background: #dc2626; }
 
 h2{color:var(--accent-2); font-family:'Fredoka', sans-serif; margin:0}
 h3.section-title { color: #2a3d66; border-bottom: 2px solid #eee; padding-bottom: 10px; margin-top: 30px; }
@@ -117,8 +444,24 @@ h3.section-title { color: #2a3d66; border-bottom: 2px solid #eee; padding-bottom
 .season-Christmas { background-color: #ef4444; }
 
 /* Status Badge */
-.status-rejected { color: #ef4444; font-weight: bold; font-size: 0.9em; }
-.status-approved { color: #10b981; font-weight: bold; font-size: 0.9em; }
+.status-rejected { 
+    background:#fee2e2; 
+    color: #dc2626; 
+    font-weight: bold; 
+    font-size: 0.9em; 
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
+.status-approved { 
+    background:#dcfce7; 
+    color: #16a34a; 
+    font-weight: bold; 
+    font-size: 0.9em;
+    padding: 4px 8px;
+    border-radius: 4px;
+    display: inline-block;
+}
 
 /* --- COLUMN WIDTH OPTIMIZATIONS --- */
 
@@ -164,11 +507,379 @@ h3.section-title { color: #2a3d66; border-bottom: 2px solid #eee; padding-bottom
 .notes-input:focus { outline: none; border-color: var(--accent-1); box-shadow: 0 0 0 2px rgba(11,99,255,0.1); }
 .char-counter { font-size: 10px; color: #9ca3af; text-align: right; margin-top: 2px; }
 
+/* === MICRO-ANIMATIONS & POLISH === */
+
+/* Keyframe animations */
+@keyframes slideInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+@keyframes shimmer {
+    0% { background-position: -1000px 0; }
+    100% { background-position: 1000px 0; }
+}
+
+@keyframes successBounce {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* Page load animation */
+.container {
+    animation: slideInDown 0.4s ease-out;
+}
+
+/* Table row animations */
+.admin-table tbody tr {
+    animation: fadeIn 0.3s ease-out;
+}
+
+/* Header animation */
+h2 {
+    animation: slideInDown 0.5s ease-out;
+}
+
+.header-row {
+    animation: slideInDown 0.4s ease-out 0.1s both;
+}
+
+/* Button animations */
+.action-btn {
+    position: relative;
+    overflow: hidden;
+}
+
+.action-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 0;
+    height: 0;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+}
+
+.action-btn:active::before {
+    animation: ripple 0.6s ease-out;
+}
+
+@keyframes ripple {
+    to {
+        width: 300px;
+        height: 300px;
+        opacity: 0;
+    }
+}
+
+/* Form input animations */
+input, select, textarea {
+    animation: fadeIn 0.3s ease-out;
+}
+
+input:focus, select:focus, textarea:focus {
+    animation: pulse 0.3s ease-out;
+}
+
+/* Section animations */
+.form-section {
+    animation: slideInDown 0.4s ease-out;
+}
+
+/* Search results animation */
+.search-container {
+    animation: slideInDown 0.3s ease-out;
+}
+
+/* Loading state */
+.btn-loading {
+    opacity: 0.7;
+    pointer-events: none;
+    position: relative;
+}
+
+.btn-loading::after {
+    content: '';
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    margin-left: 6px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: #fff;
+    animation: spin 0.8s linear infinite;
+    vertical-align: middle;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Skeleton loading */
+.skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+/* Smooth transitions */
+.navbar {
+    animation: slideInDown 0.4s ease-out;
+}
+
+.btn-add:active,
+.btn-email:active,
+.action-btn:active {
+    transform: scale(0.95);
+}
+
 @media (max-width:768px){
     .navbar{flex-direction:column}
     .navbar-actions{width:100%; justify-content:center}
     .header-row{flex-direction:column; align-items:flex-start}
+    .container { padding: 12px; }
+    .search-container { flex-wrap: wrap; gap: 6px; }
+    .search-input { font-size: 16px; } /* Prevent mobile zoom on focus */
+    .admin-table { font-size: 12px; }
+    .admin-table th, .admin-table td { padding: 6px 4px; }
+    .action-btn { padding: 3px 6px; font-size: 10px; }
+    .notes-cell { min-width: 120px; }
+    .notes-input { min-height: 70px; }
+    /* MOBILE CARD VIEW for registrations - show as vertical cards instead of table */
+    .admin-table tbody tr { display: block; border: 1px solid #e5e7eb; border-radius: 8px; margin-bottom: 12px; padding: 12px; background: #fff; }
+    .admin-table tbody tr td { display: block; text-align: left; padding: 8px 0; border: none; word-break: break-word; }
+    .admin-table tbody tr td:before { content: attr(data-label); font-weight: 700; color: #2a3d66; display: block; font-size: 11px; margin-bottom: 4px; text-transform: uppercase; }
+    .admin-table thead { display: none; }
+    .btn-add, .btn-email { width: 100%; text-align: center; }
 }
+
+/* Card view specific styles */
+@media (max-width:768px){
+    tbody tr td[data-label] {
+        position: relative;
+    }
+}
+
+/* BREADCRUMB NAVIGATION */
+.breadcrumb {
+    max-width: 100%;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 8px;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.breadcrumb a {
+    color: #0b63ff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.breadcrumb a:hover {
+    color: #0452d4;
+    text-decoration: underline;
+}
+
+.breadcrumb span {
+    margin: 0 8px;
+    color: #999;
+}
+
+/* ============================================
+   PRINT STYLES (Principle 12 - Print & PDF)
+   ============================================ */
+@media print {
+    /* Hide admin controls and navigation */
+    nav, .navbar, .navbar-actions, .breadcrumb,
+    .search-controls, .filter-controls, .btn-edit, 
+    .btn-delete, .btn-add, .btn-logout, input, button,
+    textarea, script {
+        display: none !important;
+    }
+
+    /* Optimize page for printing */
+    body {
+        background: white;
+        margin: 0;
+        padding: 0.5in;
+        font-size: 9pt;
+        line-height: 1.3;
+        color: #000;
+    }
+
+    /* Title and header */
+    h1 {
+        font-size: 16pt;
+        font-weight: bold;
+        margin: 0 0 0.2in 0;
+        color: #000;
+        text-align: center;
+    }
+
+    h2 {
+        font-size: 12pt;
+        font-weight: bold;
+        margin: 0.2in 0 0.1in 0;
+        page-break-after: avoid;
+        color: #000;
+    }
+
+    /* Registrations table styling */
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0.15in 0;
+        font-size: 8pt;
+    }
+
+    th {
+        background: #333;
+        color: #fff;
+        padding: 0.08in 0.1in;
+        text-align: left;
+        font-weight: bold;
+        border: 1pt solid #000;
+        page-break-after: avoid;
+    }
+
+    td {
+        padding: 0.08in 0.1in;
+        border-bottom: 1pt solid #e0e0e0;
+        border-right: 1pt solid #e0e0e0;
+    }
+
+    tr:nth-child(even) {
+        background: #f8f8f8;
+    }
+
+    tr:nth-child(odd) {
+        background: #fff;
+    }
+
+    /* Table data visibility */
+    td a {
+        text-decoration: none;
+        color: #000;
+    }
+
+    /* Row grouping */
+    tbody tr {
+        page-break-inside: avoid;
+    }
+
+    /* Notes/comments */
+    .notes-column, .notes {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+    }
+
+    /* Status indicators */
+    .status-badge, [class*="status"] {
+        display: inline-block;
+        padding: 0.03in 0.06in;
+        border: 1pt solid #000;
+        font-weight: bold;
+    }
+
+    .status-confirmed {
+        border: 1pt solid #10b981;
+    }
+
+    .status-pending {
+        border: 1pt solid #f97316;
+    }
+
+    .status-cancelled {
+        border: 1pt solid #ef4444;
+    }
+
+    /* Empty state message */
+    .empty-state {
+        text-align: center;
+        padding: 0.2in;
+        font-style: italic;
+        color: #666;
+    }
+
+    /* Report summary */
+    .summary, .report-footer {
+        page-break-before: always;
+        margin-top: 0.3in;
+        padding: 0.1in;
+        border-top: 2pt solid #000;
+        font-size: 9pt;
+    }
+
+    .summary-item {
+        display: inline-block;
+        margin-right: 0.3in;
+        page-break-inside: avoid;
+    }
+
+    /* Date printed */
+    .print-footer {
+        margin-top: 0.3in;
+        padding-top: 0.1in;
+        border-top: 1pt solid #999;
+        font-size: 8pt;
+        text-align: right;
+    }
+
+    .print-footer p {
+        margin: 0.05in 0;
+    }
+
+    /* Print page info */
+    @page {
+        margin: 0.5in;
+        @top-left {
+            content: "Registration Report";
+            font-weight: bold;
+        }
+        @top-right {
+            content: string(print-date);
+            font-size: 8pt;
+        }
+        @bottom-center {
+            content: "Page " counter(page) " of " counter(pages);
+            font-size: 8pt;
+        }
+    }
+
+    /* Remove decorative elements */
+    * {
+        box-shadow: none !important;
+        background-image: none !important;
+    }
+
+    /* Ensure all text is readable */
+    body, p, span, div, td, th {
+        color: #000 !important;
+        background: white !important;
+    }
+}
+
 </style>
 </head>
 <body>
@@ -180,11 +891,21 @@ h3.section-title { color: #2a3d66; border-bottom: 2px solid #eee; padding-bottom
         <li class="navbar-item"><a href="/campschedule">Schedule</a></li>
         <li class="navbar-item"><a href="/registrations">Registration</a></li>
         <li class="navbar-item"><a href="/contactus">Contact</a></li>
+        <li class="navbar-item"><a href="/admin/mailing-lists">Mailing Lists</a></li>
     </ul>
     <div class="navbar-actions">
         <a href="/logout" class="btn-logout">Logout</a>
     </div>
 </nav>
+
+<!-- BREADCRUMB NAVIGATION -->
+<div class="container" style="padding: 0; background: transparent; box-shadow: none; margin-bottom: 10px;">
+    <div class="breadcrumb" role="navigation" aria-label="Breadcrumb">
+        <a href="/">Home</a>
+        <span>→</span>
+        <span>Admin Dashboard</span>
+    </div>
+</div>
 
 <div class="container">
     <!-- HEADER: Dashboard actions and quick utilities (Add, Email, Quick Stats) -->
@@ -194,160 +915,209 @@ h3.section-title { color: #2a3d66; border-bottom: 2px solid #eee; padding-bottom
             <p style="margin:5px 0 0;">Welcome, <%= user ? user.username : 'Guest' %></p>
         </div>
         <div>
-            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=garrett.safsten@gmail.com&bcc=<%= emailList %>" target="_blank" class="btn-email">📧 Mass Email</a>
-            <a href="/admin/add" class="btn-add">+ Add New Record</a>
+            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=garrett.safsten@gmail.com&bcc=<%= emailList %>" target="_blank" class="btn-email" aria-label="Email all registrants">📧 Email All</a>
+            <a href="#" id="emailSelectedBtn" onclick="emailSelected(event)" class="btn-email" style="display:none;" aria-label="Email selected registrants">📧 Email Selected</a>
+            <a href="/admin/register" class="btn-add" aria-label="Add new registration">➕ Add Registration</a>
+        </div>
+    </div>
+
+    <!-- NEW FEATURES: Quick access to feature management -->
+    <div style="background: #f0f9ff; border: 1px solid #bfdbfe; border-radius: 8px; padding: 15px; margin-bottom: 20px;">
+        <h3 style="color: #1e40af; margin: 0 0 12px 0; font-size: 16px;">✨ Website Features Management</h3>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+            <a href="/admin/homepage" style="background: #0d9488; color: #fff; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 13px;">📷 Edit Homepage Gallery</a>
+            <a href="/admin/projects" style="background: #8b5cf6; color: #fff; padding: 10px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 13px;">🧵 Manage Projects</a>
         </div>
     </div>
 
     <% if (pendingRegs && pendingRegs.length > 0) { %>
         <h3 class="section-title" style="color: #d97706;">⚠️ Pending Approvals (<%= pendingRegs.length %>)</h3>
-        <div style="overflow-x: auto; background: #fffbf0; border: 1px solid #fde68a; border-radius: 8px; margin-bottom: 20px;">
-            <!-- PENDING TABLE: Quick action table for pending registrations awaiting approval -->
-            <table class="admin-table" style="margin-bottom: 0;">
-                <thead>
-                    <tr>
-                        <th width="100">Decision</th>
-                        <th>Child Name</th>
-                        <th>Session</th>
-                        <th>Parent</th>
-                        <th>Notes</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <% pendingRegs.forEach(reg => { %>
-                        <tr>
-                            <td style="white-space: nowrap;">
-                                <form action="/admin/approve/<%= reg.reg_id %>" method="POST" style="display:inline;" onsubmit="return confirm('Accept this student into the class?');">
-                                    <button type="submit" class="action-btn btn-approve">Accept</button>
-                                </form>
-                                <form action="/admin/reject/<%= reg.reg_id %>" method="POST" style="display:inline;" onsubmit="return confirm('Reject this student? This will free up the seat.');">
-                                    <button type="submit" class="action-btn btn-reject">Reject</button>
-                                </form>
-                            </td>
-                            <td><%= reg.first_name %> <%= reg.last_name %></td>
-                            <td>
+        <div class="registrations-container" style="background: #fffbf0; border: 1px solid #fde68a; border-radius: 8px; padding: 12px; margin-bottom: 20px;">
+            <% pendingRegs.forEach(reg => { %>
+                <div class="registration-card" style="margin: 0;">
+                    <div class="reg-row-1">
+                        <div class="reg-actions" style="width: auto; flex-direction: row; gap: 8px;">
+                            <form action="/admin/approve/<%= reg.reg_id %>" method="POST" style="display:inline;" class="confirm-form" data-confirm="Accept this student into the class?">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <button type="submit" class="action-btn btn-approve" aria-label="Approve registration" style="margin: 0; width: auto; padding: 8px 16px;">✓ Accept</button>
+                            </form>
+                            <form action="/admin/reject/<%= reg.reg_id %>" method="POST" style="display:inline;" class="confirm-form" data-confirm="Reject this student? This will free up the seat.">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <button type="submit" class="action-btn btn-reject" aria-label="Reject registration" style="margin: 0; width: auto; padding: 8px 16px;">✕ Reject</button>
+                            </form>
+                        </div>
+                        <div class="reg-name"><%= reg.first_name %> <%= reg.last_name %></div>
+                        <div class="reg-meta">
+                            <div class="reg-meta-item"><strong>Parent:</strong> <%= reg.parentfirstname %> (<%= reg.phone %>)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="reg-row-2">
+                        <div class="reg-info-block">
+                            <span class="reg-info-label">Session</span>
+                            <span class="reg-info-value">
                                 <% if(reg.Sessionname) { %>
-                                    <strong><%= reg.Sessionname %></strong>
-                                    <br><span style="font-size:0.85em"><%= new Date(reg.session_start).toLocaleDateString() %></span>
+                                    <strong><%= reg.Sessionname %></strong><br>
+                                    <span style="font-size:0.85em"><%= new Date(reg.session_start).toLocaleDateString() %></span>
                                 <% } %>
-                            </td>
-                            <td><%= reg.parentfirstname %> (<%= reg.phone %>)</td>
-                            <td><%= reg.special_requests %></td>
-                        </tr>
-                    <% }) %>
-                </tbody>
-            </table>
+                            </span>
+                        </div>
+                        <div class="reg-info-block">
+                            <span class="reg-info-label">Special Requests</span>
+                            <span class="reg-info-value"><%= escape(reg.special_requests) || 'None' %></span>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
         </div>
     <% } %>
 
     <h3 class="section-title">Registration History</h3>
     <form action="/admin" method="GET" class="search-container">
-        <input type="text" name="search" class="search-input" placeholder="Search multiple (e.g. John, Summer, 2025)..." value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>">
-        <button type="submit" class="btn-search">Search</button>
+        <input type="text" name="search" class="search-input" placeholder="Search multiple (e.g. John, Summer, 2025)..." value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>" aria-label="Search registrations">
+        <select id="sessionFilter" class="search-input" style="flex-grow: 0; width: 200px;" aria-label="Filter by session">
+            <option value="">-- All Classes --</option>
+            <% if (typeof sessions !== 'undefined' && sessions.length > 0) { %>
+                <% sessions.forEach(session => { %>
+                    <option value="<%= session.Sessionname %>"><%= session.Sessionname %></option>
+                <% }) %>
+            <% } %>
+        </select>
+        <button type="submit" class="btn-search">🔍 Search</button>
         <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
-            <a href="/admin" class="btn-clear">Clear</a>
+            <a href="/admin" class="btn-clear">✕ Clear</a>
         <% } %>
     </form>
 
     <% if (typeof registrations !== 'undefined' && registrations.length > 0) { %>
-        <div style="overflow-x: auto;">
-            <!-- MAIN TABLE: Full registrations list with search and action buttons -->
-            <table class="admin-table">
-                <thead>
-                    <tr>
-                        <th width="80">Actions</th>
-                        <th width="70">Status</th>
-                        <th>Child Name</th>
-                        <th class="col-age">Age</th>
-                        <th>Birthdate</th>
-                        <th>Parent Name</th>
-                        <th class="col-phone">Phone</th>
-                        <th class="col-email">Email</th>
-                        <th class="col-address">Address</th>
-                        <th class="col-requests">Requests</th>
-                        <th class="col-waiver">Waiver</th>
-                        <th>Registered</th>
-                        <th width="160">Session Details</th>
-                        <th>Personal Notes</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <% registrations.forEach(reg => { %>
-                        <%
-                            const formatT = (t) => {
-                                if (!t) return '';
-                                let [hours, minutes] = t.split(':');
-                                hours = parseInt(hours);
-                                const ampm = hours >= 12 ? 'PM' : 'AM';
-                                hours = hours % 12;
-                                hours = hours ? hours : 12; 
-                                return `${hours}:${minutes}${ampm}`;
-                            };
-                        %>
-                        <tr>
-                            <td style="white-space: nowrap;">
-                                <a href="/admin/edit/<%= reg.reg_id %>" class="action-btn btn-edit">Edit</a>
-                                <form action="/admin/delete/<%= reg.reg_id %>" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this record?');">
-                                    <button type="submit" class="action-btn btn-delete">Del</button>
-                                </form>
-                            </td>
-                            <td>
-                                <% if(reg.status === 'rejected') { %>
-                                    <span class="status-rejected">Rejected</span>
-                                <% } else { %>
-                                    <span class="status-approved">Approved</span>
-                                <% } %>
-                            </td>
-                            <td><%= reg.first_name %> <%= reg.last_name %></td>
-                            <td class="col-age"><%= reg.childage %></td>
-                            <td><%= reg.birthdate ? new Date(reg.birthdate).toLocaleDateString() : '-' %></td>
-                            <td><%= reg.parentfirstname %><br><%= reg.parentlastname %></td>
-                            <td class="col-phone"><%= reg.phone %></td>
-                            
-                            <td class="col-email">
-                                <a href="https://mail.google.com/mail/?view=cm&fs=1&to=<%= reg.email %>" target="_blank" style="color: #0b63ff; text-decoration: none; font-weight: 600;">
-                                    <%= reg.email %>
-                                </a>
-                            </td>
+        <div style="margin-bottom: 12px; display: flex; align-items: center; gap: 8px;">
+            <input type="checkbox" id="selectAllCheckbox" onchange="selectAll(this)" aria-label="Select all registrations">
+            <label for="selectAllCheckbox" style="font-size: 14px; color: #4b5563; cursor: pointer; margin: 0;">Select All</label>
+        </div>
+        <div class="registrations-container">
+            <% registrations.forEach(reg => { %>
+                <%
+                    const formatT = (t) => {
+                        if (!t) return '';
+                        let [hours, minutes] = t.split(':');
+                        hours = parseInt(hours);
+                        const ampm = hours >= 12 ? 'PM' : 'AM';
+                        hours = hours % 12;
+                        hours = hours ? hours : 12; 
+                        return `${hours}:${minutes}${ampm}`;
+                    };
+                %>
+                <div class="registration-card">
+                    <!-- Row 1: Checkbox | Actions | Name | Age | Parent | Phone | Email | Address -->
+                    <div class="reg-row-1">
+                        <div class="reg-select">
+                            <input type="checkbox" class="reg-checkbox" data-email="<%= reg.email %>" data-id="<%= reg.reg_id %>" onchange="updateEmailSelection()" aria-label="Select registration for <%= reg.first_name %> <%= reg.last_name %>">
+                        </div>
+                        <div class="reg-actions">
+                            <a href="/admin/edit/<%= reg.reg_id %>" class="action-btn btn-edit" aria-label="Edit registration">✎ Edit</a>
+                            <form action="/admin/delete/<%= reg.reg_id %>" method="POST" style="display:contents;" class="confirm-form" data-confirm="Are you sure you want to delete this record?">
+                                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                <button type="submit" class="action-btn btn-delete" aria-label="Delete registration">🗑 Delete</button>
+                            </form>
+                        </div>
+                        <div class="reg-name"><%= reg.first_name %> <%= reg.last_name %></div>
+                        <div class="reg-meta">
+                            <div class="reg-meta-item"><strong>Age:</strong> <%= reg.childage %></div>
+                            <div class="reg-meta-item"><strong>Parent:</strong> <%= reg.parentfirstname %> <%= reg.parentlastname %></div>
+                            <div class="reg-meta-item"><strong>Phone:</strong> <%= reg.phone %></div>
+                            <div class="reg-meta-item"><strong>Email:</strong> <a href="https://mail.google.com/mail/?view=cm&fs=1&to=<%= reg.email %>" target="_blank" style="color: #0b63ff; text-decoration: none;"><%= reg.email %></a></div>
+                            <div class="reg-meta-item"><strong>Address:</strong> <%= reg.streetaddress %>, <%= reg.city %>, <%= reg.state %> <%= reg.zipcode %></div>
+                        </div>
+                    </div>
 
-                            <td class="col-address"><%= reg.streetaddress %><br><%= reg.city %>, <%= reg.state %> <%= reg.zipcode %></td>
-                            <td class="col-requests"><%= reg.special_requests || 'None' %></td>
-                            <td class="col-waiver"><%= reg.waiver %></td>
-                            <td><%= new Date(reg.created_at).toLocaleDateString() %></td>
-                            <td style="min-width: 150px;">
-                                <% const seas = reg.season || 'Summer'; %>
-                                <span class="season-badge season-<%= seas %>"><%= seas %></span><br>
-                                
-                                <% if(reg.Sessionname) { %>
-                                    <strong><%= reg.Sessionname %></strong><br>
-                                    <span style="font-size:0.85em; color:#555;">
-                                        <%= new Date(reg.session_start).toLocaleDateString(undefined, {month:'short', day:'numeric'}) %> - 
-                                        <%= new Date(reg.session_end).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'}) %>
-                                        <br>
-                                        <%= formatT(reg.session_stime) %> - <%= formatT(reg.session_etime) %>
-                                    </span>
-                                <% } else { %>
-                                    <span style="color:#999; font-style:italic;">Not Selected</span>
-                                <% } %>
-                            </td>
-                            
-                            <td class="notes-cell">
-                                <textarea 
-                                    class="notes-input" 
-                                    data-id="<%= reg.reg_id %>" 
-                                    maxlength="300"
-                                    placeholder="Enter personal notes..."><%= reg.notes || '' %></textarea>
-                                <div class="char-counter" id="counter-<%= reg.reg_id %>">
-                                    <%= (reg.notes || '').length %>/300
-                                </div>
-                            </td>
-                        </tr>
-                    <% }) %>
-                </tbody>
-            </table>
+                    <!-- Row 2: Special Requests -->
+                    <div class="reg-row-2">
+                        <div class="reg-info-block">
+                            <span class="reg-info-label">Special Requests</span>
+                            <span class="reg-info-value"><%= escape(reg.special_requests) || 'None' %></span>
+                        </div>
+                    </div>
+
+                    <!-- Row 3: Session & Notes & Waiver & Registered -->
+                    <div class="reg-row-3">
+                        <div class="reg-session">
+                            <div class="reg-info-label" style="margin-bottom: 8px;">Session Details</div>
+                            <% const seas = reg.season || 'Summer'; %>
+                            <span class="season-badge season-<%= seas %>"><%= seas %></span>
+                            <% if(reg.Sessionname) { %>
+                                <strong style="color: #2a3d66;"><%= reg.Sessionname %></strong>
+                                <span style="font-size:0.85em; color:#555;">
+                                    <%= new Date(reg.session_start).toLocaleDateString(undefined, {month:'short', day:'numeric'}) %> - 
+                                    <%= new Date(reg.session_end).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'}) %>
+                                </span>
+                                <span style="font-size:0.85em; color:#555;">
+                                    <%= formatT(reg.session_stime) %> - <%= formatT(reg.session_etime) %>
+                                </span>
+                            <% } else { %>
+                                <span style="color:#999; font-style:italic;">Not Selected</span>
+                            <% } %>
+                        </div>
+                        <div class="reg-notes">
+                            <span class="reg-info-label">Personal Notes</span>
+                            <textarea 
+                                class="notes-input" 
+                                data-id="<%= reg.reg_id %>" 
+                                maxlength="300"
+                                placeholder="Enter personal notes..."><%= escape(reg.notes) || '' %></textarea>
+                            <div class="char-counter" id="counter-<%= reg.reg_id %>">
+                                <%= (reg.notes || '').length %>/300
+                            </div>
+                        </div>
+                        <div class="reg-info-block">
+                            <span class="reg-info-label">Waiver</span>
+                            <span class="reg-info-value"><%= reg.waiver %></span>
+                        </div>
+                        <div class="reg-info-block">
+                            <span class="reg-info-label">Registered</span>
+                            <span class="reg-info-value"><%= new Date(reg.created_at).toLocaleDateString() %></span>
+                        </div>
+                    </div>
+
+                    <!-- Row 4: Projects (if any) - VERY LAST -->
+                    <% if (reg.projects && reg.projects.length > 0) { %>
+                        <div style="margin-top: 16px; padding-top: 16px; border-top: 2px solid #d6336c;">
+                            <div class="reg-info-label" style="margin-bottom: 12px; color: #d6336c; font-size: 13px;">🎨 Projects Registered For</div>
+                            <div class="reg-projects">
+                                <% reg.projects.forEach(project => { %>
+                                    <div class="project-thumbnail">
+                                        <% if (project.image_path) { %>
+                                            <img src="/images/<%= project.image_path %>" alt="<%= project.project_name %>" class="project-image">
+                                        <% } else { %>
+                                            <div class="project-image" style="display:flex; align-items:center; justify-content:center; color:#999; font-size:30px;">📋</div>
+                                        <% } %>
+                                        <div class="project-name"><%= project.project_name %></div>
+                                        <div class="project-category">
+                                            <% if (project.category === 'Beginner Sewer') { %>
+                                                <span style="background: #dbeafe; color: #1e40af;">Beginner</span>
+                                            <% } else { %>
+                                                <span style="background: #fce7f3; color: #be185d;">Returning</span>
+                                            <% } %>
+                                        </div>
+                                    </div>
+                                <% }) %>
+                            </div>
+                        </div>
+                    <% } %>
+                </div>
+            <% }) %>
         </div>
     <% } else { %>
-        <p>No registrations found matching your search.</p>
+        <div style="text-align: center; padding: 60px 20px; background: linear-gradient(135deg, #f0f4ff 0%, #eff6ff 100%); border: 2px dashed #c7d2fe; border-radius: 8px; margin: 20px 0;">
+            <div style="font-size: 40px; margin-bottom: 12px;">🔍</div>
+            <div style="font-family: 'Fredoka', sans-serif; font-size: 18px; font-weight: 700; color: #2a3d66; margin-bottom: 8px;">No Registrations Found</div>
+            <div style="color: #64748b; font-size: 14px; line-height: 1.6;">
+                <% if (typeof searchQuery !== 'undefined' && searchQuery) { %>
+                    Try adjusting your search criteria or <a href="/admin" style="color: #0b63ff; text-decoration: none; font-weight: 600;">view all registrations</a>.
+                <% } else { %>
+                    No registrations have been received yet. They will appear here once participants begin registering.
+                <% } %>
+            </div>
+        </div>
     <% } %>
 </div>
 
@@ -358,6 +1128,8 @@ document.addEventListener('DOMContentLoaded', function() {
        character counters for notes fields, and visual feedback on save.
        Runs after DOMContentLoaded to attach handlers to existing note inputs. */
     const textareas = document.querySelectorAll('.notes-input');
+    // Get CSRF token from page
+    const csrfToken = '<%= csrfToken %>';
 
     textareas.forEach(area => {
         const id = area.dataset.id;
@@ -372,28 +1144,163 @@ document.addEventListener('DOMContentLoaded', function() {
         area.addEventListener('blur', function() {
             const regId = this.dataset.id;
             const content = this.value;
+            
+            // Add loading state
+            this.style.opacity = '0.7';
+            this.style.pointerEvents = 'none';
 
             fetch('/admin/update-note', {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 
+                    'Content-Type': 'application/json',
+                    'X-CSRF-Token': csrfToken 
+                },
                 body: JSON.stringify({ reg_id: regId, notes: content })
             })
             .then(res => res.json())
             .then(data => {
+                // Remove loading state
+                this.style.opacity = '1';
+                this.style.pointerEvents = 'auto';
+                
                 if(data.success) {
-                    // Visual feedback (brief flash of green border)
+                    // Success animation
                     this.style.borderColor = '#10b981';
-                    setTimeout(() => { this.style.borderColor = '#e5e7eb'; }, 1000);
+                    this.style.boxShadow = '0 0 0 2px rgba(16,185,129,0.2)';
+                    notify.success('Note saved');
+                    
+                    setTimeout(() => { 
+                        this.style.borderColor = '#e5e7eb';
+                        this.style.boxShadow = '';
+                    }, 1500);
                 } else {
+                    // Error state
                     this.style.borderColor = '#ef4444';
-                    alert('Error saving note.');
+                    this.style.boxShadow = '0 0 0 2px rgba(239,68,68,0.2)';
+                    notify.error('Failed to save note');
+                    
+                    setTimeout(() => { 
+                        this.style.borderColor = '#e5e7eb';
+                        this.style.boxShadow = '';
+                    }, 2000);
                 }
             })
             .catch(err => {
                 console.error(err);
+                // Remove loading state
+                this.style.opacity = '1';
+                this.style.pointerEvents = 'auto';
+                
                 this.style.borderColor = '#ef4444';
+                this.style.boxShadow = '0 0 0 2px rgba(239,68,68,0.2)';
+                notify.error('Network error');
+                
+                setTimeout(() => { 
+                    this.style.borderColor = '#e5e7eb';
+                    this.style.boxShadow = '';
+                }, 2000);
             });
         });
+    });
+
+    // CHECKBOX SELECTION FUNCTIONALITY
+    const selectAllCheckbox = document.getElementById('selectAllCheckbox');
+    const regCheckboxes = document.querySelectorAll('.reg-checkbox');
+    
+    // Select all when header checkbox is clicked
+    if (selectAllCheckbox) {
+        selectAllCheckbox.addEventListener('change', function() {
+            regCheckboxes.forEach(cb => {
+                cb.checked = this.checked;
+                updateRowHighlight(cb);
+            });
+            updateEmailSelection();
+        });
+    }
+
+    // Update row highlighting and email selection when individual checkboxes change
+    regCheckboxes.forEach(cb => {
+        cb.addEventListener('change', function() {
+            updateRowHighlight(this);
+            updateEmailSelection();
+        });
+    });
+
+    // SESSION FILTER
+    const sessionFilter = document.getElementById('sessionFilter');
+    if (sessionFilter) {
+        sessionFilter.addEventListener('change', function() {
+            const selectedSession = this.value;
+            const rows = document.querySelectorAll('table tbody tr');
+            
+            rows.forEach(row => {
+                if (selectedSession === '') {
+                    row.style.display = '';
+                } else {
+                    const sessionText = row.textContent;
+                    if (sessionText.includes(selectedSession)) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            });
+        });
+    }
+});
+
+// UPDATE ROW HIGHLIGHT
+function updateRowHighlight(checkbox) {
+    if (checkbox.closest('tr')) {
+        if (checkbox.checked) {
+            checkbox.closest('tr').classList.add('selected');
+        } else {
+            checkbox.closest('tr').classList.remove('selected');
+        }
+    }
+}
+
+// UPDATE EMAIL SELECTION AND SHOW/HIDE BUTTON
+function updateEmailSelection() {
+    const selectedCheckboxes = document.querySelectorAll('.reg-checkbox:checked');
+    const emailSelectedBtn = document.getElementById('emailSelectedBtn');
+    
+    if (selectedCheckboxes.length > 0) {
+        emailSelectedBtn.style.display = 'inline-block';
+    } else {
+        emailSelectedBtn.style.display = 'none';
+    }
+}
+
+// EMAIL SELECTED REGISTRANTS
+function emailSelected(event) {
+    event.preventDefault();
+    const selectedCheckboxes = document.querySelectorAll('.reg-checkbox:checked');
+    const emails = Array.from(selectedCheckboxes)
+        .map(cb => cb.dataset.email)
+        .filter(email => email)
+        .join(',');
+    
+    if (emails) {
+        window.open(`https://mail.google.com/mail/?view=cm&fs=1&to=garrett.safsten@gmail.com&bcc=${encodeURIComponent(emails)}`, '_blank');
+    } else {
+        notify.warning('Please select at least one registrant.');
+    }
+}
+
+// HANDLE FORM CONFIRMATIONS WITH STYLED MODAL
+document.querySelectorAll('.confirm-form').forEach(form => {
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const message = form.dataset.confirm;
+        if (message && confirm_modal) {
+            const confirmed = await confirm_modal.show(message);
+            if (confirmed) {
+                form.submit();
+            }
+        } else {
+            form.submit();
+        }
     });
 });
 </script>

@@ -6,6 +6,8 @@ This view allows admin staff to manually add a new participant to the system wit
 <meta charset="UTF-8">
 <title>Admin - Add Record</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="/notifications.js" defer></script>
+<script src="/confirmations.js" defer></script>
 <style>
 /* PAGE LAYOUT AND STYLING */
 body{background:linear-gradient(180deg,#fffefa 0%, #f6f9ff 100%); font-family:'Nunito', Arial, sans-serif; margin:0; padding:22px; color:#222}
@@ -23,15 +25,177 @@ img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max
 h2{color:#d6336c; font-family:'Fredoka', sans-serif; margin-top: 0;}
 
 /* FORM STYLING */
-.form-group { margin-bottom: 15px; }
-label{display:block; margin-bottom:6px; font-weight:700; color:#2a3d66}
+.form-group { margin-bottom: 15px; position: relative; }
+label {
+    display:block; 
+    margin-bottom:6px; 
+    font-weight:700; 
+    color:#2a3d66;
+    transition: all 0.2s;
+    cursor: pointer;
+}
 input, select, textarea {
     width: 100%; 
     padding: 10px; 
-    border: 1px solid #e6e9ef; 
-    border-radius: 8px; 
+    border: 1px solid #e5e7eb; 
+    border-radius: 6px; 
     box-sizing: border-box; 
     font-family: inherit;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: #fafafa;
+}
+input:hover, select:hover, textarea:hover {
+    background-color: #fff;
+    border-color: #bfdbfe;
+}
+input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: #0b63ff;
+    box-shadow: 0 0 0 4px rgba(11,99,255,0.1);
+    background-color: #fff;
+}
+
+/* INPUT FOCUS ANIMATION */
+input:focus + label,
+textarea:focus + label {
+    color: #0b63ff;
+    transform: translateY(-2px);
+}
+
+/* FORM FIELD SUCCESS/ERROR STATES */
+.form-group.has-error input,
+.form-group.has-error select,
+.form-group.has-error textarea {
+    border-color: #ef4444;
+    background-color: #fef2f2;
+    animation: shake 0.3s;
+}
+
+.form-group.has-error input:focus,
+.form-group.has-error select:focus,
+.form-group.has-error textarea:focus {
+    box-shadow: 0 0 0 4px rgba(239,68,68,0.1);
+}
+
+.form-group.has-success input,
+.form-group.has-success select,
+.form-group.has-success textarea {
+    border-color: #10b981;
+    background-color: #f0fdf4;
+}
+
+.form-group.has-success input:focus,
+.form-group.has-success select:focus,
+.form-group.has-success textarea:focus {
+    box-shadow: 0 0 0 4px rgba(16,185,129,0.1);
+}
+
+/* HELP TEXT AND FIELD DESCRIPTION */
+.form-help {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 4px;
+    display: block;
+    animation: slideInUp 0.3s ease-out;
+}
+
+.form-error {
+    font-size: 12px;
+    color: #ef4444;
+    margin-top: 4px;
+    display: block;
+    animation: slideInUp 0.3s ease-out;
+}
+
+.form-success {
+    font-size: 12px;
+    color: #10b981;
+    margin-top: 4px;
+    display: block;
+    animation: slideInUp 0.3s ease-out;
+}
+
+/* ANIMATIONS */
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* TOOLTIP STYLES */
+.tooltip-container {
+    position: relative;
+    display: inline-block;
+    cursor: help;
+}
+
+.tooltip-icon {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    margin-left: 6px;
+    background-color: #e5e7eb;
+    color: #6b7280;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 18px;
+    font-size: 12px;
+    font-weight: bold;
+    transition: all 0.2s;
+    cursor: help;
+}
+
+.tooltip-icon:hover {
+    background-color: #0b63ff;
+    color: white;
+    transform: scale(1.1);
+}
+
+.tooltip-text {
+    visibility: hidden;
+    width: 220px;
+    background-color: #2a3d66;
+    color: #fff;
+    text-align: center;
+    border-radius: 6px;
+    padding: 10px;
+    position: absolute;
+    z-index: 1000;
+    bottom: 125%;
+    left: 50%;
+    margin-left: -110px;
+    opacity: 0;
+    transition: opacity 0.3s, visibility 0.3s;
+    font-size: 12px;
+    line-height: 1.4;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.tooltip-text::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: #2a3d66 transparent transparent transparent;
+}
+
+.tooltip-container:hover .tooltip-text {
+    visibility: visible;
+    opacity: 1;
 }
 
 /* CHECKBOX STYLING */
@@ -54,8 +218,207 @@ input[type="checkbox"] {
 }
 
 /* BUTTONS */
-.btn-submit{background:linear-gradient(135deg,#10b981,#0ea77a); color:#fff; padding:12px 18px; border-radius:8px; border:none; font-weight:700; cursor: pointer; display: block; width: 100%; margin-top: 20px;}
-.btn-back{display:inline-block; color:#555; margin-bottom:12px; text-decoration: none; font-weight: bold;}
+.btn-submit {
+    background: linear-gradient(135deg, #10b981, #0ea77a); 
+    color: #fff; 
+    padding: 12px 18px; 
+    border-radius: 8px; 
+    border: none; 
+    font-weight: 700; 
+    cursor: pointer; 
+    display: block; 
+    width: 100%; 
+    margin-top: 20px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+.btn-submit:hover:not(:disabled) { 
+    transform: translateY(-3px) scale(1.01);
+    box-shadow: 0 10px 24px rgba(16, 185, 129, 0.35);
+}
+.btn-submit:active:not(:disabled) { 
+    transform: translateY(-1px) scale(0.99);
+    box-shadow: 0 4px 8px rgba(16, 185, 129, 0.2);
+}
+.btn-submit:focus:not(:disabled) { 
+    outline: 2px solid #fff; 
+    outline-offset: 2px; 
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.3);
+}
+.btn-submit:disabled { 
+    opacity: 0.7; 
+    cursor: not-allowed;
+    transform: none;
+}
+.btn-submit.loading { 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 10px; 
+}
+.btn-back{
+    display:inline-block; 
+    color:#555; 
+    margin-bottom:12px; 
+    text-decoration: none; 
+    font-weight: bold;
+    transition: all 0.2s;
+    padding: 8px 12px;
+    border-radius: 4px;
+}
+.btn-back:hover {
+    color: #0b63ff;
+    background-color: #f0f4ff;
+}
+
+/* SPINNER ANIMATION */
+.spinner { display: inline-block; width: 16px; height: 16px; border: 3px solid rgba(255, 255, 255, 0.3); border-radius: 50%; border-top-color: white; animation: spin 0.8s linear infinite; }
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* SKELETON LOADER */
+.skeleton { background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: loading 1.5s infinite; }
+
+@keyframes loading {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.skeleton-text { height: 14px; border-radius: 4px; margin-bottom: 8px; }
+.skeleton-input { height: 40px; border-radius: 6px; margin-bottom: 12px; }
+
+/* LOADING MESSAGE */
+.loading-message { display: flex; align-items: center; gap: 12px; padding: 15px; background: #f0f4ff; border-radius: 6px; color: #0b63ff; font-weight: 600; margin-bottom: 15px; }
+
+/* PULSE ANIMATION */
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+}
+
+.pulse { animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+
+/* TOAST NOTIFICATION SYSTEM */
+.toast {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: #fff;
+    padding: 16px 20px;
+    border-radius: 8px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 2000;
+    animation: slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    max-width: 400px;
+}
+
+.toast.success {
+    border-left: 4px solid #10b981;
+    background: #f0fdf4;
+    color: #065f46;
+}
+
+.toast.error {
+    border-left: 4px solid #ef4444;
+    background: #fef2f2;
+    color: #7f1d1d;
+}
+
+.toast.info {
+    border-left: 4px solid #0b63ff;
+    background: #eff6ff;
+    color: #0c2340;
+}
+
+.toast-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.toast-message {
+    flex: 1;
+    font-weight: 500;
+}
+
+.toast-close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    color: inherit;
+    opacity: 0.6;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+}
+
+.toast-close:hover {
+    opacity: 1;
+}
+
+.toast-exit {
+    animation: slideOutRight 0.4s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+@keyframes slideInRight {
+    from {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(400px);
+        opacity: 0;
+    }
+}
+
+/* CHARACTER COUNT DISPLAY */
+.char-count {
+    font-size: 12px;
+    color: #6b7280;
+    margin-top: 4px;
+    display: block;
+    transition: color 0.2s;
+}
+
+.char-count.warning {
+    color: #f59e0b;
+}
+
+.char-count.limit {
+    color: #ef4444;
+}
+
+/* FORM FIELD VALIDATION FEEDBACK */
+.form-error {
+    font-size: 12px;
+    color: #ef4444;
+    margin-top: 4px;
+    display: block;
+    animation: slideInUp 0.3s ease-out;
+}
+
+.form-success {
+    font-size: 12px;
+    color: #10b981;
+    margin-top: 4px;
+    display: block;
+    animation: slideInUp 0.3s ease-out;
+}
 
 /* MODAL FOR WAIVER/TERMS -->
 .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.45); display: none; align-items: center; justify-content: center; z-index: 1000; }
@@ -68,6 +431,295 @@ input[type="checkbox"] {
 /* RESPONSIVE - stack form columns on mobile */
 @media(max-width:700px){
     .row{flex-direction:column; gap: 0;}
+    body { padding: 12px; }
+    .container { padding: 15px; }
+    input, select, textarea { font-size: 16px; }
+    label { font-size: 14px; }
+    .btn-submit { padding: 14px; font-size: 16px; height: 48px; }
+    .btn-back { display: block; margin-bottom: 10px; font-size: 14px; }
+    h2 { font-size: 22px; }
+}
+
+/* BREADCRUMB NAVIGATION */
+.breadcrumb {
+    max-width: 900px;
+    margin: 0 auto 20px;
+    padding: 12px 20px;
+    background: rgba(255, 255, 255, 0.6);
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.breadcrumb a {
+    color: #0b63ff;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s;
+}
+
+.breadcrumb a:hover {
+    color: #0452d4;
+    text-decoration: underline;
+}
+
+.breadcrumb span {
+    margin: 0 8px;
+    color: #999;
+}
+
+/* COLLAPSIBLE FORM SECTIONS */
+.form-section {
+    background: #f9fafb;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+}
+
+.form-section-header {
+    padding: 18px;
+    background: linear-gradient(135deg, #f0f4ff 0%, #e0e7ff 100%);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+}
+
+.form-section-header:hover {
+    background: linear-gradient(135deg, #e8ecff 0%, #dbe0ff 100%);
+    box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+    padding-left: 20px;
+}
+
+.form-section-header:active {
+    background: linear-gradient(135deg, #dbe0ff 0%, #cfd3f5 100%);
+    box-shadow: 0 2px 6px rgba(102, 126, 234, 0.1);
+}
+
+.form-section-header:focus-visible {
+    outline: 2px solid #667eea;
+    outline-offset: -2px;
+}
+
+.form-section-header h3 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: color 0.2s;
+}
+
+.form-section-header:hover h3 {
+    color: #667eea;
+}
+
+.form-section-header .toggle-icon {
+    display: inline-block;
+    margin-left: auto;
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.form-section.collapsed .form-section-header .toggle-icon {
+    transform: rotate(-90deg);
+}
+
+.form-section-header .toggle-icon::before {
+    content: attr(data-icon);
+}
+
+.form-section-content {
+    padding: 20px;
+    background: #fff;
+    max-height: 1000px;
+    opacity: 1;
+    overflow: hidden;
+    transition: max-height 0.3s ease, opacity 0.2s ease, padding 0.3s ease;
+}
+
+.form-section.collapsed .form-section-content {
+    max-height: 0;
+    opacity: 0;
+    padding: 0 20px;
+}
+
+.form-section-content .form-group {
+    margin-bottom: 15px;
+}
+
+.form-section-content .form-group:last-child {
+    margin-bottom: 0;
+}
+
+.form-section-info {
+    font-size: 12px;
+    color: #64748b;
+    font-style: italic;
+    margin-top: 4px;
+}
+
+.section-icon {
+    margin-right: 10px;
+    font-size: 20px;
+}
+
+.section-badge {
+    display: inline-block;
+    background: #fef3c7;
+    color: #92400e;
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 12px;
+    margin-left: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+/* FOOTER WITH TRUST ELEMENTS */
+.footer {
+    background: linear-gradient(135deg, #1a2847 0%, #0a1f3d 100%);
+    color: #fff;
+    padding: 50px 20px 30px;
+    margin-top: 60px;
+    border-top: 4px solid #d6336c;
+}
+
+.footer-content {
+    max-width: 900px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 40px;
+    margin-bottom: 30px;
+}
+
+.footer-section {
+    word-break: break-word;
+}
+
+.footer-section h4 {
+    color: #ff8fab;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    font-family: 'Fredoka', sans-serif;
+}
+
+.footer-section p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #b0b8c8;
+    margin: 8px 0;
+}
+
+.footer-section a {
+    color: #a0d8f7;
+    text-decoration: none;
+    transition: color 0.3s;
+    word-break: break-word;
+}
+
+.footer-section a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+.footer-section ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.footer-section li {
+    margin-bottom: 10px;
+}
+
+.trust-badges {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-direction: column;
+}
+
+.trust-badges h4 {
+    grid-column: 1 / -1;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.badge {
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #a0d8f7;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.badge:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.4);
+    color: #fff;
+}
+
+.footer-bottom {
+    max-width: 900px;
+    margin: 0 auto;
+    padding-top: 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    text-align: center;
+    color: #8a92a0;
+    font-size: 13px;
+}
+
+.footer-bottom p {
+    margin: 4px 0;
+}
+
+@media (max-width: 700px) {
+    .footer {
+        padding: 30px 15px 20px;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr;
+        gap: 30px;
+        margin-bottom: 20px;
+    }
+
+    .trust-badges {
+        grid-column: auto;
+    }
+
+    .badges {
+        flex-direction: column;
+    }
+
+    .badge {
+        width: 100%;
+        justify-content: flex-start;
+    }
+
+    .footer-section h4 {
+        font-size: 14px;
+    }
+
+    .footer-section p,
+    .footer-section a {
+        font-size: 13px;
+    }
+}
 }
 </style>
 </head>
@@ -79,14 +731,27 @@ input[type="checkbox"] {
     
     <h2>Add New Registration</h2>
 
+    <!-- SECURITY ASSURANCE FOR ADMIN -->
+    <div style="background: linear-gradient(135deg, #f0fdf4 0%, #e6fbeb 100%); padding: 15px 20px; border-radius: 8px; border-left: 4px solid #10b981; margin-bottom: 20px; display: flex; align-items: flex-start; gap: 12px;">
+        <span style="font-size: 24px; flex-shrink: 0;">🔒</span>
+        <div>
+            <strong style="color: #065f46; display: block; margin-bottom: 4px;">Admin Entry - Data Protected</strong>
+            <p style="margin: 0; font-size: 13px; color: #047857;">
+                ✓ This entry is logged and audited | ✓ Parent consent required | ✓ All information is encrypted | 
+                <a href="#privacy" style="color: #059669; font-weight: 600; text-decoration: none;">Privacy Policy</a>
+            </p>
+        </div>
+    </div>
+
     <!-- ADMIN ADD FORM - collects all participant and parent information -->
-    <form action="/admin/add" method="POST">
+    <form action="/admin/add" method="POST" onsubmit="handleAdminFormSubmit(event)">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         
         <!-- SEASON AND SESSION SELECTION -->
         <div class="row">
             <div class="col form-group">
-                <label>Season*</label>
-                <select id="seasonSelect" name="season" required>
+                <label for="seasonSelect">Season<span aria-label="required">*</span></label>
+                <select id="seasonSelect" name="season" required aria-required="true">
                     <option value="">Select Season</option>
                     <option value="Valentine">Valentine</option>
                     <option value="Easter">Easter</option>
@@ -96,73 +761,96 @@ input[type="checkbox"] {
                 </select>
             </div>
             <div class="col form-group">
-                <label>Session*</label>
+                <label for="sessionSelect">Session<span aria-label="required">*</span></label>
                 <select id="sessionSelect" name="selected_session" required disabled>
                     <option value="">Select a Season first</option>
                 </select>
             </div>
         </div>
 
-        <!-- CHILD/PARTICIPANT INFORMATION -->
-        <div class="row">
-            <div class="col form-group">
-                <label>Child First Name*</label>
-                <input type="text" name="first_name" required>
+        <!-- CHILD INFORMATION (COLLAPSIBLE SECTION) -->
+        <div class="form-section" id="childSection">
+            <div class="form-section-header" onclick="toggleFormSection(this)" role="button" tabindex="0" aria-expanded="true" aria-controls="childContent" onkeydown="handleSectionKeydown(event)">
+                <h3><span class="section-icon">👧</span> Child Information <span class="section-badge">Required</span></h3>
+                <span class="toggle-icon">▶</span>
             </div>
-            <div class="col form-group">
-                <label>Child Last Name*</label>
-                <input type="text" name="last_name" required>
+            <div class="form-section-content" id="childContent">
+                <div class="row">
+                    <div class="col form-group">
+                        <label for="firstName">Child First Name<span aria-label="required">*</span></label>
+                        <input type="text" id="firstName" name="first_name" required aria-required="true">
+                    </div>
+                    <div class="col form-group">
+                        <label for="lastName">Child Last Name<span aria-label="required">*</span></label>
+                        <input type="text" id="lastName" name="last_name" required aria-required="true">
+                    </div>
+                </div>
+
+                <!-- BIRTHDATE AND AGE -->
+                <div class="row">
+                    <div class="col form-group">
+                        <label for="birthdate">Birthdate<span aria-label="required">*</span></label>
+                        <input type="date" id="birthdate" name="birthdate" required aria-required="true">
+                    </div>
+                    <div class="col form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" name="age" readonly style="background:#f4f4f4; color: #666;" aria-describedby="ageHelp">
+                        <span id="ageHelp" class="form-section-info">Auto-calculated from birthdate if provided</span>
+                    </div>
+                </div>
             </div>
         </div>
 
-        <!-- BIRTHDATE AND AGE -->
-        <div class="row">
-            <div class="col form-group">
-                <label>Birthdate*</label>
-                <input type="date" name="birthdate" required>
+        <!-- PARENT/GUARDIAN INFORMATION (COLLAPSIBLE SECTION) -->
+        <div class="form-section" id="parentSection">
+            <div class="form-section-header" onclick="toggleFormSection(this)" role="button" tabindex="0" aria-expanded="true" aria-controls="parentContent" onkeydown="handleSectionKeydown(event)">
+                <h3><span class="section-icon">👨‍👩‍👧</span> Parent/Guardian Information <span class="section-badge">Required</span></h3>
+                <span class="toggle-icon">▶</span>
             </div>
-            <div class="col form-group">
-                <label>Age</label>
-                <input type="number" name="age" readonly style="background:#f4f4f4; color: #666;" required>
+            <div class="form-section-content" id="parentContent">
+                <div class="row">
+                    <div class="col form-group">
+                        <label for="parentFirstName">Parent First Name<span aria-label="required">*</span></label>
+                        <input type="text" id="parentFirstName" name="parent_first_name" required aria-required="true">
+                    </div>
+                    <div class="col form-group">
+                        <label for="parentLastName">Parent Last Name<span aria-label="required">*</span></label>
+                        <input type="text" id="parentLastName" name="parent_last_name" required aria-required="true">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="parentEmail">Parent Email<span aria-label="required">*</span></label>
+                    <input type="email" id="parentEmail" name="email" required aria-required="true" autocomplete="email">
+                </div>
+
+                <div class="form-group">
+                    <label for="parentPhone">Parent Phone<span aria-label="required">*</span></label>
+                    <input type="tel" id="parentPhone" name="phone" required aria-required="true" autocomplete="tel">
+                </div>
             </div>
         </div>
 
-        <!-- PARENT/GUARDIAN INFORMATION -->
-        <div class="row">
-            <div class="col form-group">
-                <label>Parent First Name*</label>
-                <input type="text" name="parent_first_name" required>
+        <!-- ADDRESS INFORMATION (COLLAPSIBLE SECTION) -->
+        <div class="form-section" id="addressSection">
+            <div class="form-section-header" onclick="toggleFormSection(this)" role="button" tabindex="0" aria-expanded="true" aria-controls="addressContent" onkeydown="handleSectionKeydown(event)">
+                <h3><span class="section-icon">🏠</span> Address Information <span class="section-badge">Required</span></h3>
+                <span class="toggle-icon">▶</span>
             </div>
-            <div class="col form-group">
-                <label>Parent Last Name*</label>
-                <input type="text" name="parent_last_name" required>
-            </div>
-        </div>
+            <div class="form-section-content" id="addressContent">
+                <div class="form-group">
+                    <label for="streetAddress">Street Address<span aria-label="required">*</span></label>
+                    <input type="text" id="streetAddress" name="street_address" required aria-required="true" autocomplete="street-address">
+                </div>
 
-        <div class="form-group">
-            <label>Parent Email*</label>
-            <input type="email" name="email" required>
-        </div>
-
-        <div class="form-group">
-            <label>Parent Phone*</label>
-            <input type="tel" name="phone" required>
-        </div>
-
-        <!-- ADDRESS INFORMATION -->
-        <div class="form-group">
-            <label>Street Address*</label>
-            <input type="text" name="street_address" required>
-        </div>
-
-        <div class="row">
-            <div class="col form-group">
-                <label>City*</label>
-                <input type="text" name="city" required>
-            </div>
-            <div class="col form-group">
-                <label>State*</label>
-                <select name="state" required>
+                <div class="row">
+                    <div class="col form-group">
+                        <label for="city">City<span aria-label="required">*</span></label>
+                        <input type="text" id="city" name="city" required aria-required="true" autocomplete="address-level2">
+                    </div>
+                    <div class="col form-group">
+                        <label for="state">State<span aria-label="required">*</span></label>
+                        <select id="state" name="state" required aria-required="true" autocomplete="address-level1">
                     <option value="MD" selected>Maryland</option>
                     <option value="VA">Virginia</option>
                     <option value="PA">Pennsylvania</option>
@@ -214,19 +902,33 @@ input[type="checkbox"] {
                     <option value="WI">Wisconsin</option>
                     <option value="WY">Wyoming</option>
                 </select>
-            </div>
-            <div class="col form-group">
-                <label>Zip*</label>
-                <input type="text" name="zipcode" required>
+                    </div>
+                    <div class="col form-group">
+                        <label for="zipcode">Zip<span aria-label="required">*</span></label>
+                        <input type="text" id="zipcode" name="zipcode" required aria-required="true" autocomplete="postal-code">
+                    </div>
+                </div>
             </div>
         </div>
 
-        <div class="form-group">
-            <label>Notes</label> <textarea name="special_requests"></textarea> </div>
+        <!-- NOTES & WAIVER AGREEMENT (COLLAPSIBLE, OPTIONAL) -->
+        <div class="form-section collapsed" id="notesSection">
+            <div class="form-section-header" onclick="toggleFormSection(this)" role="button" tabindex="0" aria-expanded="false" aria-controls="notesContent" onkeydown="handleSectionKeydown(event)">
+                <h3><span class="section-icon">📝</span> Notes & Waiver</h3>
+                <span class="toggle-icon">▶</span>
+            </div>
+            <div class="form-section-content" id="notesContent">
+                <div class="form-group">
+                    <label for="notes">Notes (Optional)</label> 
+                    <textarea id="notes" name="special_requests" aria-describedby="notesHelp"></textarea>
+                    <span id="notesHelp" class="form-section-info">Add any special notes or requests for this registration</span>
+                </div>
 
-        <div class="form-group">
-            <input type="checkbox" id="agree" name="agree" required>
-            <label for="agree" style="display:inline; font-weight:normal;">Waiver Agreed (Manual Entry)</label>
+                <div class="form-group">
+                    <input type="checkbox" id="agree" name="agree" required aria-required="true">
+                    <label for="agree" style="display:inline; font-weight:normal; margin-left: 8px;">Waiver Agreed (Manual Entry)<span aria-label="required">*</span></label>
+                </div>
+            </div>
         </div>
 
         <button type="submit" class="btn-submit">Add Record</button>
@@ -248,6 +950,31 @@ input[type="checkbox"] {
 </div>
 
 <script>
+// FORM SECTION TOGGLE FUNCTIONALITY
+// FORM SECTION TOGGLE FUNCTIONALITY
+function toggleFormSection(headerEl) {
+    const section = headerEl.parentElement;
+    section.classList.toggle('collapsed');
+    // Update ARIA attribute to reflect new state
+    const isExpanded = !section.classList.contains('collapsed');
+    headerEl.setAttribute('aria-expanded', isExpanded.toString());
+}
+
+// KEYBOARD SUPPORT FOR COLLAPSIBLE SECTIONS
+function handleSectionKeydown(event) {
+    // Allow Enter or Space to toggle section
+    if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        toggleFormSection(event.currentTarget);
+    }
+}
+
+// Initialize form sections - all open by default except "Notes & Waiver"
+document.addEventListener('DOMContentLoaded', function() {
+    // The "Notes & Waiver" section starts collapsed already (class="collapsed" in HTML)
+    // All other sections start open
+});
+
 (function () {
     // 0. Session Data from Server
     const sessions = <%- JSON.stringify(sessions || []) %>;
@@ -432,6 +1159,569 @@ input[type="checkbox"] {
         }
     });
 })();
+
+// FORM SUBMISSION LOADING STATE
+function handleAdminFormSubmit(event) {
+    const submitBtn = document.querySelector('button[type="submit"]');
+    const originalText = submitBtn.textContent;
+    submitBtn.disabled = true;
+    submitBtn.classList.add('loading');
+    submitBtn.innerHTML = '<span class="spinner"></span>Adding Record...';
+    
+    // Re-enable button after 5 seconds in case of network issue
+    setTimeout(() => {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('loading');
+        submitBtn.textContent = originalText;
+    }, 5000);
+}
+
+// ============= PRINCIPLE 7: MICROINTERACTIONS & FEEDBACK =============
+
+// TOAST NOTIFICATION SYSTEM
+function showToast(message, type = 'info', duration = 4000) {
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    
+    const icons = {
+        success: '✓',
+        error: '✕',
+        info: 'ℹ'
+    };
+    
+    toast.innerHTML = `
+        <span class="toast-icon">${icons[type]}</span>
+        <span class="toast-message">${message}</span>
+        <button class="toast-close" onclick="this.parentElement.classList.add('toast-exit'); setTimeout(() => this.parentElement.remove(), 400)">✕</button>
+    `;
+    
+    document.body.appendChild(toast);
+    
+    if (duration > 0) {
+        setTimeout(() => {
+            if (toast.parentElement) {
+                toast.classList.add('toast-exit');
+                setTimeout(() => toast.remove(), 400);
+            }
+        }, duration);
+    }
+    
+    return toast;
+}
+
+// FORM FIELD VALIDATION WITH FEEDBACK
+function validateField(input) {
+    const formGroup = input.closest('.form-group');
+    if (!formGroup) return true;
+    
+    const value = input.value.trim();
+    const isRequired = input.hasAttribute('required') || input.getAttribute('aria-required') === 'true';
+    
+    // Clear previous status
+    formGroup.classList.remove('has-error', 'has-success');
+    
+    // Remove previous feedback message
+    const oldFeedback = formGroup.querySelector('.form-error, .form-success');
+    if (oldFeedback) oldFeedback.remove();
+    
+    // Validation rules
+    let isValid = true;
+    let errorMessage = '';
+    
+    if (isRequired && !value) {
+        isValid = false;
+        errorMessage = '✕ This field is required';
+    } else if (input.type === 'email' && value) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(value)) {
+            isValid = false;
+            errorMessage = '✕ Please enter a valid email address';
+        }
+    } else if (input.type === 'tel' && value) {
+        const phoneRegex = /^[\d\s\-\+\(\)]{10,}$/;
+        if (!phoneRegex.test(value.replace(/\D/g, ''))) {
+            isValid = false;
+            errorMessage = '✕ Please enter a valid phone number';
+        }
+    }
+    
+    // Apply appropriate class and message
+    if (!isValid) {
+        formGroup.classList.add('has-error');
+        const errorEl = document.createElement('span');
+        errorEl.className = 'form-error';
+        errorEl.textContent = errorMessage;
+        formGroup.appendChild(errorEl);
+    } else if (value && isRequired) {
+        formGroup.classList.add('has-success');
+        const successEl = document.createElement('span');
+        successEl.className = 'form-success';
+        successEl.textContent = '✓ Looks good';
+        formGroup.appendChild(successEl);
+    }
+    
+    return isValid;
+}
+
+// CHARACTER COUNTER FOR TEXTAREAS
+function setupCharacterCounter(textarea, maxChars = 500) {
+    if (!textarea) return;
+    
+    const formGroup = textarea.closest('.form-group');
+    if (!formGroup) return;
+    
+    // Remove existing counter if present
+    const existingCounter = formGroup.querySelector('.char-count');
+    if (existingCounter) existingCounter.remove();
+    
+    // Create counter element
+    const counter = document.createElement('span');
+    counter.className = 'char-count';
+    counter.textContent = `${textarea.value.length} / ${maxChars} characters`;
+    formGroup.appendChild(counter);
+    
+    // Update on input
+    textarea.addEventListener('input', function() {
+        const count = this.value.length;
+        counter.textContent = `${count} / ${maxChars} characters`;
+        
+        if (count > maxChars * 0.9) {
+            counter.classList.add('warning');
+        } else if (count > maxChars) {
+            counter.classList.add('limit');
+            this.value = this.value.substring(0, maxChars);
+            counter.textContent = `${maxChars} / ${maxChars} characters (limit reached)`;
+        } else {
+            counter.classList.remove('warning', 'limit');
+        }
+    });
+}
+
+// INITIALIZE FORM FIELD VALIDATION
+function initializeFormValidation() {
+    const formInputs = document.querySelectorAll('input, select, textarea');
+    
+    formInputs.forEach(input => {
+        // Validate on blur
+        input.addEventListener('blur', function() {
+            validateField(this);
+        });
+        
+        // Clear error on focus
+        input.addEventListener('focus', function() {
+            const formGroup = this.closest('.form-group');
+            if (formGroup) {
+                formGroup.classList.remove('has-error');
+                const errorEl = formGroup.querySelector('.form-error');
+                if (errorEl) errorEl.remove();
+            }
+        });
+        
+        // Setup character counter for textareas
+        if (input.tagName === 'TEXTAREA') {
+            setupCharacterCounter(input, 500);
+        }
+    });
+}
+
+// INITIALIZE MICROINTERACTIONS ON PAGE LOAD
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize form validation
+    initializeFormValidation();
+    
+    // Show helpful hint on page load
+    showToast('💡 Pro tip: Fill out all required fields to proceed', 'info', 6000);
+});
+</script>
+
+<!-- FOOTER WITH TRUST & SECURITY ELEMENTS -->
+<footer class="footer">
+    <div class="footer-content">
+        <div class="footer-section">
+            <h4>About Us</h4>
+            <p>Sewing Made Simple for Kids teaches children the joy of creating beautiful projects while building confidence and creativity.</p>
+        </div>
+        
+        <div class="footer-section">
+            <h4>Contact</h4>
+            <p>📧 <a href="mailto:jensafsten@gmail.com">jensafsten@gmail.com</a></p>
+            <p>📞 <a href="tel:+13015143887">(301) 514-3887</a></p>
+            <p>📍 Frederick, Maryland</p>
+        </div>
+        
+        <div class="footer-section">
+            <h4>Policies & Legal</h4>
+            <ul>
+                <li><a href="javascript:void(0)" onclick="openModal('privacy')">Privacy Policy</a></li>
+                <li><a href="javascript:void(0)" onclick="openModal('terms')">Terms & Conditions</a></li>
+                <li><a href="javascript:void(0)" onclick="openModal('refund')">Refund Policy</a></li>
+                <li><a href="javascript:void(0)" onclick="openModal('accessibility')">Accessibility</a></li>
+            </ul>
+        </div>
+        
+        <div class="footer-section trust-badges">
+            <h4>Safety & Security</h4>
+            <div class="badges">
+                <span class="badge">🔒 SSL Secure</span>
+                <span class="badge">✓ Verified Business</span>
+                <span class="badge">👨‍⚖️ COPPA Compliant</span>
+                <span class="badge">📋 Liability Waiver</span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer-bottom">
+        <p>&copy; 2026 Sewing Made Simple for Kids. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- POLICY MODALS -->
+<!-- Privacy Policy Modal -->
+<div id="privacyModal" class="policy-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Privacy Policy</h2>
+            <span class="close-btn" onclick="closeModal('privacy')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <h3>Privacy Policy</h3>
+            <p><strong>Effective Date: April 2026</strong></p>
+            <p>Sewing Made Simple for Kids ("we," "us," "our," or "SMSK") is committed to protecting your privacy. This Privacy Policy explains what information we collect, how we use it, and your rights regarding your data.</p>
+
+            <h4>1. Information We Collect</h4>
+            <p>We collect personal information only when you register for our camps and classes. This information includes:</p>
+            <ul>
+                <li><strong>Child Information:</strong> First and last name, age</li>
+                <li><strong>Parent/Guardian Information:</strong> First and last name, email address, phone number, home address</li>
+            </ul>
+            <p>This information is collected when you register your child for camp or classes through our registration form.</p>
+
+            <h4>2. How We Use Your Information</h4>
+            <p>We use the information you provide for the following purposes:</p>
+            <ul>
+                <li>To administer camp and class registrations</li>
+                <li>To send you updates about camp schedules, class information, and camp-related communications</li>
+                <li>To contact you if there are safety or health concerns regarding your child</li>
+                <li>To maintain records of attendance and payment</li>
+                <li>To comply with applicable laws and regulations</li>
+            </ul>
+
+            <h4>3. Photos and Videos</h4>
+            <p>We may take photos or videos of campers during camp activities. By signing the liability waiver during registration, you consent to the use of these photos/videos for promotional purposes on our website and social media. If you do not consent, please notify us in writing before your child's first day of camp.</p>
+
+            <h4>4. Data Protection & Security</h4>
+            <p>We take reasonable precautions to protect your personal information from unauthorized access, alteration, disclosure, or destruction. However, no method of transmission over the internet is 100% secure. We maintain physical, electronic, and procedural safeguards to protect your information.</p>
+
+            <h4>5. Children's Privacy & COPPA Compliance</h4>
+            <p>Sewing Made Simple for Kids is committed to complying with the Children's Online Privacy Protection Act (COPPA) and protecting the privacy of children under age 13. We do not knowingly collect personal information from children under 13 without verifiable parental consent. When a child under 13 registers for camp, we collect information from the parent or legal guardian instead.</p>
+            <p><strong>Parental Rights:</strong> Parents have the right to request to see, review, update, or delete their child's personal information. To exercise these rights, please contact us at jensafsten@gmail.com or (301) 514-3887.</p>
+
+            <h4>6. Data Retention & Deletion</h4>
+            <p>We retain your personal information for as long as necessary to provide our services and comply with applicable laws. We will delete your information upon your written request. To request deletion of your information, please contact us using the information below.</p>
+            <p><strong>Note:</strong> We may retain certain information if required by law or for legitimate business purposes (such as financial records for a reasonable period).</p>
+
+            <h4>7. Third Parties</h4>
+            <p>We do not share your personal information with third parties for marketing purposes. Payments are processed through Venmo; however, we do not share your personal data with Venmo beyond what is necessary for payment processing.</p>
+
+            <h4>8. Your Rights</h4>
+            <p>You have the right to:</p>
+            <ul>
+                <li>Request access to your personal information</li>
+                <li>Request correction of inaccurate information</li>
+                <li>Request deletion of your information</li>
+                <li>Opt out of email communications (except those necessary for camp administration)</li>
+            </ul>
+            <p>To exercise any of these rights, please contact us at the contact information below.</p>
+
+            <h4>9. Changes to This Privacy Policy</h4>
+            <p>We may update this Privacy Policy from time to time. Any changes will be posted on our website with an updated effective date. Your continued use of our services constitutes acceptance of the updated Privacy Policy.</p>
+
+            <h4>10. Contact Us</h4>
+            <p>If you have questions about this Privacy Policy or our privacy practices, please contact us:</p>
+            <p>
+                <strong>Sewing Made Simple for Kids</strong><br>
+                Email: jensafsten@gmail.com<br>
+                Phone: (301) 514-3887<br>
+                Location: Frederick, Maryland
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Terms & Conditions Modal -->
+<div id="termsModal" class="policy-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Terms and Conditions</h2>
+            <span class="close-btn" onclick="closeModal('terms')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <h3>Waiver and Liability Release</h3>
+            <h4>Sewing Made Simple for Kids Safety Protocol</h4>
+            <p><em>You must agree to following these safety procedures in order for all sewers and their families to feel comfortable this summer. Please read carefully.</em></p>
+            <ul>
+                <li>There will be a maximum of 6 campers allowed in each session.</li>
+                <li>Each camper will be required to use hand sanitizer (provided) as they enter the sewing room.</li>
+                <li>Camper's machines will be assigned a machine for the week that will be placed 7ft apart from other campers and each camper will have an assigned cutting spot.</li>
+                <li>Campers will be required to maintain social distancing during each class with other campers.</li>
+                <li>Sewing equipment, sewing room surfaces and the restroom will be disinfected before and after each camp session.</li>
+                <li>Campers are required to wear a mask daily throughout camp and bring their own water bottle.</li>
+                <li>If any camper or family member shows any signs of fever, contagious cold symptoms or stomach flu symptoms, a parent will keep that child home until they have recovered. Please notify Ms. Jen immediately.</li>
+                <li>All campers/parents must read and sign the Covid-19 form.</li>
+            </ul>
+
+            <h3>Terms</h3>
+            <p><em>Please read carefully.</em></p>
+            <p>I recognize and acknowledge that there are inherent risks in my child's presence and participation in Sewing Made Simple for Kids Sewing Camps. I acknowledge that this Accident Waiver and Release of Liability form will be used by Sewing Made Simple for Kids, and that it will govern my actions and responsibilities at said events. In consideration of my registration and participation in this event, I hereby take action for my child as follows:</p>
+
+            <p><strong>(A)</strong> I hereby expressly agree that the Sewing Made Simple for Kids, its directors, officers, employees, volunteers, representatives and agents, event holders, event sponsors and event directors (all hereinafter referred to as SMSK) shall not be liable for any damages arising from personal and/or bodily injury, including death or property damage sustained by my child, myself or my guest while participating in Sewing Made Simple for Kids Sewing Camps and Holiday Workshops. I assume full responsibility for any such injuries or damages that may occur. I also specifically agree that SMSK shall not be responsible for any such injuries, loss or damage even in the event of negligence or fault by SMSK.</p>
+
+            <p><strong>(B)</strong> Indemnify and Hold Harmless the entities or persons mentioned in this paragraph from any and all liabilities or claims made by other individuals and entities as a result of any of my actions during this event.</p>
+
+            <p>I am aware the SMSK does not provide health and accident coverage for my child and it is my responsibility to pay any medical bills from injuries sustained while participating in Sewing Made Simple for Kids Sewing Camps and Holiday Workshops.</p>
+
+            <p>I hereby consent for my child to receive medical treatment which may be deemed advisable in the event of injury, accident and/or illness during this event.</p>
+
+            <p>I understand that at this event or related activities, my child may be photographed. I agree to allow their photo, video or film likeness to be used for any legitimate purpose by SMSK.</p>
+
+            <p><strong>(C)</strong> I voluntarily agree to assume all of the foregoing risks and accept sole responsibility for any injury to my child(ren) or myself (including, but not limited to, personal injury, disability, and death), illness, damage, loss, claim, liability, or expense, of any kind, that I or my child(ren) may experience or incur in connection with my child(ren)'s attendance at camp ("Claims"). On my behalf, and on behalf of my children, I hereby release, covenant not to sue, discharge, and hold harmless Sewing Made Simple for Kids Sewing Camps and Holiday Workshops, its employees, agents, and representatives, of and from the Claims, including all liabilities, claims, actions, damages, costs or expenses of any kind arising out of or relating thereto. The parties acknowledge and agree that this registration form and corresponding Release and Waiver of Liability and Assumption of Risk Agreement may be executed by electronic signature, which shall be considered as an original signature for all purposes and shall have the same force and effect as an original signature.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Refund Policy Modal -->
+<div id="refundModal" class="policy-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Refund Policy</h2>
+            <span class="close-btn" onclick="closeModal('refund')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <p><strong>There are NO refunds, deductions, or credits granted for any missed class or camp.</strong></p>
+            <p>However, we offer a generous make-up policy. Make-up classes are available for any class missed due to illness.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Accessibility Modal -->
+<div id="accessibilityModal" class="policy-modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Accessibility</h2>
+            <span class="close-btn" onclick="closeModal('accessibility')">&times;</span>
+        </div>
+        <div class="modal-body">
+            <h3>Accessibility Statement</h3>
+            <p><strong>Effective Date: April 2026</strong></p>
+            <p>Sewing Made Simple for Kids is committed to ensuring that our website and online services are accessible to everyone, including people with disabilities. We strive to meet or exceed the Web Content Accessibility Guidelines (WCAG) 2.1 Level AA standards.</p>
+
+            <h4>Our Accessibility Features</h4>
+            <p>Our website and registration platform include the following accessibility features:</p>
+            <ul>
+                <li><strong>Keyboard Navigation:</strong> All website features can be accessed using keyboard navigation alone. Policy modals can be closed by pressing the Escape key or clicking the X button.</li>
+                <li><strong>Screen Reader Support:</strong> Our website uses semantic HTML to ensure compatibility with screen readers (NVDA, JAWS, VoiceOver, etc.).</li>
+                <li><strong>Color Contrast:</strong> Text and interactive elements meet WCAG AA standards for color contrast, making content readable for people with color blindness or low vision.</li>
+                <li><strong>Resizable Text:</strong> All text can be resized up to 200% without loss of functionality using browser settings or assistive technology.</li>
+                <li><strong>Clear Navigation:</strong> Our website features a clear, consistent navigation structure with descriptive headings and links.</li>
+                <li><strong>Forms & Input Fields:</strong> Registration forms include clear labels, error messages, and guidance to assist users with cognitive disabilities.</li>
+                <li><strong>Readable Fonts:</strong> We use easy-to-read sans-serif fonts (Fredoka and Nunito) with appropriate sizing and spacing.</li>
+                <li><strong>Alt Text for Images:</strong> Images used on our website include descriptive alternative text for screen reader users.</li>
+            </ul>
+
+            <h4>Assistive Technology Compatibility</h4>
+            <p>Our website is compatible with the following assistive technologies:</p>
+            <ul>
+                <li>Screen readers: NVDA, JAWS, VoiceOver (Mac), Narrator (Windows)</li>
+                <li>Voice control and speech recognition software</li>
+                <li>Text resizing and magnification tools</li>
+                <li>Browser extensions that enhance accessibility</li>
+            </ul>
+
+            <h4>Known Accessibility Limitations</h4>
+            <p>While we work to maintain accessibility across our site, some third-party tools or features may have limitations. We are actively working to address these areas of concern.</p>
+
+            <h4>Accessibility Improvements We're Working On</h4>
+            <ul>
+                <li>Adding video captions and transcripts for any instructional content</li>
+                <li>Expanding keyboard shortcut documentation</li>
+                <li>Continuously improving form accessibility</li>
+            </ul>
+
+            <h4>How to Access Accessible Registration</h4>
+            <p>If you need accessibility assistance with registration or have questions about accommodations for your child, please contact us. We are happy to:</p>
+            <ul>
+                <li>Register your child over the phone</li>
+                <li>Provide registration materials in alternative formats</li>
+                <li>Discuss any special accessibility needs your child may have</li>
+                <li>Ensure our in-person classes are physically accessible</li>
+            </ul>
+
+            <h4>Report Accessibility Issues</h4>
+            <p>If you encounter any accessibility barriers while using our website or services, please report them to us. We take accessibility feedback seriously and will work to address concerns promptly.</p>
+            <p>
+                <strong>Contact us:</strong><br>
+                Email: jensafsten@gmail.com<br>
+                Phone: (301) 514-3887<br>
+                Please include "Accessibility Issue" in your email subject line.
+            </p>
+
+            <h4>Our Commitment</h4>
+            <p>We are committed to continuous improvement of our website's accessibility. We regularly review our site, test with assistive technologies, and incorporate feedback from users with disabilities. If you have suggestions for improving accessibility, we welcome your input.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Policy Modal Styles */
+.policy-modal {
+    display: none;
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+.modal-content {
+    background-color: #fff;
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 12px;
+    max-width: 700px;
+    max-height: 80vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(11, 63, 136, 0.2);
+    animation: slideIn 0.3s ease-in-out;
+}
+
+@keyframes slideIn {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+    background: linear-gradient(135deg, #2a3d66 0%, #0b63ff 100%);
+    color: white;
+    padding: 20px 25px;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.modal-header h2 {
+    margin: 0;
+    font-size: 24px;
+    font-family: 'Fredoka', sans-serif;
+}
+
+.close-btn {
+    color: white;
+    font-size: 36px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.2s;
+    line-height: 1;
+}
+
+.close-btn:hover {
+    transform: scale(1.2);
+}
+
+.modal-body {
+    padding: 25px;
+    color: #333;
+    line-height: 1.7;
+    font-size: 14px;
+}
+
+.modal-body h3 {
+    color: #2a3d66;
+    font-family: 'Fredoka', sans-serif;
+    margin-top: 20px;
+    margin-bottom: 12px;
+    font-size: 18px;
+}
+
+.modal-body h4 {
+    color: #0b63ff;
+    font-family: 'Fredoka', sans-serif;
+    margin-top: 15px;
+    margin-bottom: 10px;
+    font-size: 16px;
+}
+
+.modal-body ul {
+    margin: 15px 0;
+    padding-left: 25px;
+}
+
+.modal-body li {
+    margin-bottom: 10px;
+}
+
+.modal-body p {
+    margin: 12px 0;
+}
+
+.modal-body strong {
+    color: #2a3d66;
+}
+
+/* Close modal when clicking outside */
+</style>
+
+<script>
+function openModal(modalType) {
+    const modalIds = {
+        'privacy': 'privacyModal',
+        'terms': 'termsModal',
+        'refund': 'refundModal',
+        'accessibility': 'accessibilityModal'
+    };
+    const modal = document.getElementById(modalIds[modalType]);
+    if (modal) {
+        modal.style.display = 'block';
+        document.body.style.overflow = 'hidden'; // Prevent background scroll
+    }
+}
+
+function closeModal(modalType) {
+    const modalIds = {
+        'privacy': 'privacyModal',
+        'terms': 'termsModal',
+        'refund': 'refundModal',
+        'accessibility': 'accessibilityModal'
+    };
+    const modal = document.getElementById(modalIds[modalType]);
+    if (modal) {
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto'; // Re-enable background scroll
+    }
+}
+
+// Close modal when clicking outside of it
+window.onclick = function(event) {
+    const modals = ['privacyModal', 'termsModal', 'refundModal', 'accessibilityModal'];
+    modals.forEach(modalId => {
+        const modal = document.getElementById(modalId);
+        if (event.target == modal) {
+            modal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+        }
+    });
+}
 </script>
 
 </body>

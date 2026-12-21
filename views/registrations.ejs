@@ -9,6 +9,8 @@ This view contain the registration information for participants.-->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="/notifications.js" defer></script>
+<script src="/confirmations.js" defer></script>
 
 <!-- STYLE: Registration information page styling (navbar, content container, and typography) -->
 
@@ -161,7 +163,8 @@ body {
         justify-content: center;
     }
 }
-.style13 {font-family: 'Lucida Handwriting', 'Comic Sans MS', Arial, sans-serif; font-weight: 700; color: #d6336c; font-style: normal; font-size: 20px;}
+.style13 {font-family: 'Fredoka', sans-serif; font-weight: 700; color: #d6336c; font-size: 24px; text-align: center; margin-bottom: 30px;}
+.content .style13 {color: #d6336c;}
 table[width="700"] {padding: 25px; margin:0 auto}
 .content {padding: 20px 30px; line-height: 1.6;}
 .content h2 {color: #2a3d66; margin-top: 20px; margin-bottom: 10px;}
@@ -170,14 +173,17 @@ table[width="700"] {padding: 25px; margin:0 auto}
 .content ul {margin-left: 20px; margin-bottom: 15px; padding-left: 20px;}
 .content li {margin-bottom: 8px; color: #333;}
 .highlight {color: #d6336c; font-weight: bold;}
-.btn-register {display: inline-block; background: linear-gradient(180deg, #ff8fab, #d6336c); color: #fff; padding: 12px 24px; border-radius: 8px; text-decoration: none; font-weight: bold; margin-top: 15px; box-shadow: 0 6px 14px rgba(214,51,108,0.24);}
-.btn-register:hover {filter: brightness(0.98); transform: translateY(-1px);}
+.btn-register {display: inline-block; background: linear-gradient(180deg, #10b981, #059669); color: #fff; padding: 12px 30px; border-radius: 8px; text-decoration: none; font-weight: bold; margin: 10px 0; box-shadow: 0 6px 14px rgba(16,185,129,0.24); border: none; cursor: pointer; font-size: 15px; transition: box-shadow 0.3s, transform 0.2s;}\n\n@media (max-width: 768px) {\n    .navbar { flex-direction: column; }\n    .navbar-menu { flex-wrap: wrap; justify-content: center; }\n    .navbar-item a { padding: 12px 12px; font-size: 13px; }\n    .navbar-actions { width: 100%; justify-content: center; }\n    body { padding: 10px; }\n    .container { padding: 15px; }\n    .btn-register { width: 100%; font-size: 16px; }\n    h2 { font-size: 24px; }\n    table { font-size: 12px; }\n}
+.btn-register:hover { box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); transform: translateY(-2px); }
 
 @media (max-width:700px){
     table[width="700"] {margin:8px}
     .content {padding: 15px 20px;}
 }
 img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max-width:552px;width:100%;height:auto}
+
+/* Hide login button from navbar */
+.btn-login { display: none; }
 </style>
 
 </head>
@@ -225,22 +231,37 @@ img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max
             <!-- CONTENT: Public-facing registration information, steps, payment and refund policy -->
             <div class="content">
                 <p class="style13">Registration</p>
+                <div style="text-align: center; margin-bottom: 20px;">
+                    <a href="/register" class="btn-register">Register for Camp Now</a>
+                </div>
 
                 <p><span class="highlight">Don't wait long to register, spots are filling up fast!</span></p>
 
-                <p>We have a registration process that we follow to ensure a spot for your child:</p>
+                <p>We have a simple, streamlined registration process:</p>
 
                 <h2>Registration Steps:</h2>
                 <ol>
-                    <li><strong>Choose your preferred week(s)</strong> (you may want to choose a 1st and 2nd choice)</li>
-                    <li><strong>Email me</strong> (BEFORE sending in your registration and check) so I can pencil you in for that week.</li>
-                    <li><strong>Fill out the online registration form</strong> here: <a href="/register" class="highlight">ONLINE REGISTRATION</a></li>
+                    <li><strong>Visit our online registration form</strong> here: <a href="/register" class="highlight">REGISTER YOUR CHILD</a></li>
+                    <li><strong>Select your season and class</strong> (week and time) - you'll see available projects for that class</li>
+                    <li><strong>Choose your projects:</strong>
+                        <ul style="margin-top: 8px;">
+                            <li><em>New to sewing?</em> We'll recommend beginner-friendly projects for you</li>
+                            <li><em>Returning student?</em> Choose from all available projects for your selected class</li>
+                        </ul>
+                    </li>
+                    <li><strong>Complete your child's information</strong> (name, age, birthdate, etc.)</li>
+                    <li><strong>Submit your registration</strong> - we'll review it and send you a confirmation</li>
                 </ol>
 
-                <h2>Payment ($125)</h2>
-                <p>Payment ($125) can be made through one of the following methods:</p>
+                <h2>Payment</h2>
+                <p><strong>Pricing:</strong></p>
                 <ul>
-                    <li><strong>Venmo:</strong> @Csaf16 (please don't send as a business payment, I am charged a fee)</li>
+                    <li>Single class: $25</li>
+                    <li>Week-long summer sewing camp: $125</li>
+                </ul>
+                <p>Payment can be made through one of the following methods:</p>
+                <ul>
+                    <li><strong>Venmo:</strong> @Csaf16 (personal payment preferred - I'm charged a fee for business payments)</li>
                     <li><strong>Check:</strong> Send your check payable to Jennifer Safsten to the following address:
                         <div style="margin-left: 20px; margin-top: 8px; font-style: italic;">
                             Jennifer Safsten<br>
@@ -264,6 +285,11 @@ img[alt="Sewing Made Simple for Kids Banner"]{display:block;margin:10px auto;max
         </td>
     </tr>
 </table>
+
+<!-- EASTER EGG FOOTER - Admin link hidden in plain sight -->
+<footer style="text-align: center; padding: 25px; margin-top: 30px; color: #999; font-size: 12px;">
+    <a href="/login" style="color: #999; text-decoration: none; cursor: pointer;">© 2026 Jenny's Sewing Camp. All Rights Reserved.</a>
+</footer>
 
 </body>
 </html>

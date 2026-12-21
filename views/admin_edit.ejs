@@ -6,6 +6,8 @@ This view is so the admin can edit an already existing participant.-->
     <meta charset="UTF-8">
     <title>Admin - Edit Registration</title>
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<script src="/notifications.js" defer></script>
+<script src="/confirmations.js" defer></script>
     <style>
         /* PAGE BACKGROUND AND LAYOUT */
         body { background: #f6f9ff; font-family: 'Nunito', sans-serif; padding: 20px; }
@@ -14,7 +16,7 @@ This view is so the admin can edit an already existing participant.-->
         .container { max-width: 700px; margin: 0 auto; background: white; padding: 30px; border-radius: 10px; box-shadow: 0 10px 30px rgba(11,63,136,0.06); }
         
         /* PAGE HEADING */
-        h2 { color: #f59e0b; font-family: 'Fredoka', sans-serif; }
+        h2 { color: #0b63ff; font-family: 'Fredoka', sans-serif; }
         
         /* FORM GROUP SPACING */
         .form-group { margin-bottom: 15px; }
@@ -23,13 +25,19 @@ This view is so the admin can edit an already existing participant.-->
         label { display: block; font-weight: bold; margin-bottom: 5px; color: #333; }
         
         /* FORM INPUT ELEMENTS */
-        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 5px; box-sizing: border-box; }
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid #e5e7eb; border-radius: 6px; box-sizing: border-box; font-family: inherit; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); background-color: #fafafa; }
+        input:hover, select:hover, textarea:hover { background-color: #fff; border-color: #bfdbfe; }
+        input:focus, select:focus, textarea:focus { outline: none; border-color: #0b63ff; box-shadow: 0 0 0 4px rgba(11,99,255,0.1); background-color: #fff; }
         
-        /* SUBMIT BUTTON (AMBER/ORANGE FOR EDIT ACTION) */
-        .btn-submit { background: #f59e0b; color: white; padding: 12px; border: none; width: 100%; border-radius: 5px; font-weight: bold; cursor: pointer; }
+        /* SUBMIT BUTTON (GREEN FOR UNIFIED SYSTEM) */
+        .btn-submit { background: linear-gradient(135deg, #10b981, #059669); color: white; padding: 12px; border: none; width: 100%; border-radius: 6px; font-weight: bold; cursor: pointer; height: 48px; font-size: 16px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(16, 185, 129, 0.3); }
+        .btn-submit:active { transform: translateY(0); box-shadow: 0 2px 8px rgba(16, 185, 129, 0.2); }
+        .btn-submit:focus { outline: 2px solid #fff; outline-offset: 2px; }\n        \n        @media(max-width:700px){\n            body { padding: 12px; }\n            .container { padding: 15px; }\n            input, select, textarea { font-size: 16px; }\n            label { font-size: 14px; }\n            [style*=\"display:flex\"] { flex-direction: column; gap: 0 !important; }\n            .btn-back { display: block; margin-bottom: 10px; }\n            h2 { font-size: 22px; }\n        }
         
         /* BACK BUTTON */
-        .back-link { display: inline-block; margin-bottom: 15px; text-decoration: none; color: #555; }
+        .back-link { display: inline-block; margin-bottom: 15px; text-decoration: none; color: #555; padding: 8px 12px; border-radius: 6px; transition: all 0.2s; }
+        .back-link:hover { color: #0b63ff; background-color: #f0f4ff; }
     </style>
 </head>
 <body>
@@ -39,6 +47,7 @@ This view is so the admin can edit an already existing participant.-->
     <h2>Edit Registration</h2>
 
     <form action="/admin/edit/<%= record.reg_id %>" method="POST">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
         
         <input type="hidden" name="child_id" value="<%= record.childid %>">
         <input type="hidden" name="parent_id" value="<%= record.parentid %>">
@@ -119,7 +128,7 @@ This view is so the admin can edit an already existing participant.-->
         <!-- SPECIAL NOTES/REQUESTS FIELD -->
         <div class="form-group">
             <label>Notes</label>
-            <textarea name="special_requests"><%= record.special_requests %></textarea> </div>
+            <textarea name="special_requests"><%= escape(record.special_requests) %></textarea> </div>
 
         <!-- WAIVER AGREEMENT CHECKBOX -->
         <div class="form-group">
