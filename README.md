@@ -1,2 +1,11 @@
-I built this website to replace my Mother's current business site that is 20+ years old. I built it with a team during my junior year of my Information Systems program.
-I am currently using an EJS frontend and Node.js backend.
+# Sewing Made Simple for Kids
+
+This repository is moving from the original EJS/Express site to a TypeScript
+serverless application on AWS. The legacy site is retained while features are
+rewritten and verified; it is not replaced until the new version is complete.
+
+The target architecture is a static interactive frontend on S3/CloudFront, an
+API Gateway HTTP API with TypeScript Lambda functions, DynamoDB on-demand storage,
+and Cognito for administrator sign-in. See [`backend/README.md`](backend/README.md)
+for the current API and data model. AWS deployment instructions will be added
+with the first deployable release.
