@@ -1,9 +1,9 @@
 # AWS serverless rewrite: API and data model
 
-The replacement app is being built alongside the existing EJS/Express site so the
-legacy site can stay available until feature parity is reached. The target deploys
-without EC2 or a load balancer: HTTP API + Lambda, one pay-per-request DynamoDB
-table, a private S3 origin behind CloudFront, and Cognito-hosted administrator sign-in.
+This is an incomplete rewrite and is not yet a production-ready replacement. It
+deploys without EC2 or a load balancer: HTTP API + Lambda, one pay-per-request
+DynamoDB table, a private S3 origin behind CloudFront, and Cognito-hosted
+administrator sign-in.
 
 ## Current API slice
 
@@ -48,7 +48,7 @@ serverless resources; it does not create EC2 instances or a load balancer.
 Before the first release, finish the rest of the site features, approve current
 waiver/privacy language, and exercise deployment and backup recovery in a
 non-production AWS account. The current registration collects guardian
-confirmation, not the legacy liability waiver.
+confirmation, not a liability waiver.
 
 After deploying the stack and configuring `SiteBaseUrl` to match the CloudFront
 site origin, publish the frontend and bundled site images with
@@ -65,5 +65,5 @@ npm run create-session -- "Summer Camp" 2027-07-12 2027-07-16 09:00 12:00 8 "Beg
 The administrator account must be created in Cognito and manually added to the
 `Administrators` group. A custom domain, SES notifications, additional session,
 project and gallery administration, local DynamoDB integration tests, and data
-migration tooling are not implemented yet. Do not use this initial rewrite as
-the live replacement for the existing website.
+migration tooling are not implemented yet. Do not launch this initial rewrite
+as the live website.
