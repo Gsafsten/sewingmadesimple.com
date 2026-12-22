@@ -1,11 +1,41 @@
 # Sewing Made Simple for Kids
 
-This repository is moving from the original EJS/Express site to a TypeScript
-serverless application on AWS. The legacy site is retained while features are
-rewritten and verified; it is not replaced until the new version is complete.
+The site is being rebuilt as an interactive TypeScript frontend and a TypeScript
+API on AWS SAM. The target architecture uses S3 and CloudFront for the frontend,
+API Gateway and Lambda for the API, DynamoDB for data, and Cognito for
+administrator sign-in. The old Express/EJS application has been removed.
 
-The target architecture is a static interactive frontend on S3/CloudFront, an
-API Gateway HTTP API with TypeScript Lambda functions, DynamoDB on-demand storage,
-and Cognito for administrator sign-in. See [`backend/README.md`](backend/README.md)
-for the current API and data model. AWS deployment instructions will be added
-with the first deployable release.
+**This is an incomplete rewrite, not a production-ready replacement.** It
+currently supports public camp-session listing and registration plus basic
+administrator registration review. Session administration, projects and gallery,
+notifications, migration, legal/privacy review, and end-to-end AWS testing remain.
+See [`backend/README.md`](backend/README.md) for the API, data model, and current
+limitations.
+
+## Local development
+
+Requires Node.js 22.12+ or 20.19+.
+
+```sh
+git clone https://github.com/Gsafsten/sewingmadesimple.com.git
+cd sewingmadesimple.com
+cd frontend
+npm ci
+npm run dev
+```
+
+The frontend dev server supports UI work. API-backed features need a running
+backend at `http://127.0.0.1:3000`; local API/DynamoDB emulation is not configured.
+To run backend tests and production builds:
+
+```sh
+cd ../backend
+npm ci
+npm test
+cd ../frontend
+npm run build
+```
+
+Deployment and publishing details are in [`backend/README.md`](backend/README.md)
+and [`infra/template.yaml`](infra/template.yaml). Deploy only to a development
+AWS stack until the missing features and launch-readiness work are complete.
