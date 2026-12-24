@@ -3,14 +3,14 @@ name: Pipeline
 on:
   push:
     branches:
-      - 'main'
-      - 'feature**'
-  delete:
+      0: 'main'
+      1: 'feature**'
+  delete: null
     branches:
       - 'feature**'
 
 env:
-  SAM_TEMPLATE: template.yaml
+  SAM_TEMPLATE: sam-app/template.yaml
   TESTING_STACK_NAME: sewingmadesimple-dev
   TESTING_PIPELINE_EXECUTION_ROLE: arn:aws:iam::846797578897:role/aws-sam-cli-managed-dev-pipel-PipelineExecutionRole-nNA5a7LuueqH
   TESTING_CLOUDFORMATION_EXECUTION_ROLE: arn:aws:iam::846797578897:role/aws-sam-cli-managed-dev-p-CloudFormationExecutionRo-fWBu3K5X1gTF
