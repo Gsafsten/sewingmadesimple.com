@@ -3,8 +3,8 @@ name: Pipeline
 on:
   push:
     branches:
-      0: 'main'
-      1: 'feature**'
+      - 'main'
+      - 'feature**'
   delete: null
     branches:
       - 'feature**'
