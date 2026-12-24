@@ -5,9 +5,7 @@ on:
     branches:
       - 'main'
       - 'feature**'
-  delete: null
-    branches:
-      - 'feature**'
+  
 
 env:
   SAM_TEMPLATE: sam-app/template.yaml
