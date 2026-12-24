@@ -22,10 +22,10 @@ Globals:
     Timeout: 10
     Environment:
       Variables:
-        TABLE_NAME: !Ref WebsiteTable
+        TABLE_NAME: !Ref CampDataTable
 
 Resources:
-  WebsiteTable:
+  CampDataTable:
     Type: AWS::DynamoDB::Table
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
@@ -136,7 +136,7 @@ Resources:
   AdminUserPool:
     Type: AWS::Cognito::UserPool
     Properties:
-      UserPoolName: !Sub "${AWS::StackName}-admins"
+      UserPoolName: !Sub sewingmadesimple-admins-${AWS::StackName}
       UsernameAttributes:
         - email
       AutoVerifiedAttributes:
@@ -178,7 +178,7 @@ Resources:
     Type: AWS::Cognito::UserPoolClient
     DependsOn: AdminUserPoolDomain
     Properties:
-      ClientName: !Sub "${AWS::StackName}-web"
+      ClientName: web-spa-client
       UserPoolId: !Ref AdminUserPool
       GenerateSecret: false
       AllowedOAuthFlowsUserPoolClient: true
@@ -245,8 +245,8 @@ Resources:
         Sourcemap: true
         Minify: true
     Properties:
-      CodeUri: ../backend/
-      Handler: src/handler.handler
+      CodeUri: src/
+      Handler: handler.lambdaHandler
       Policies:
         - Statement:
             - Sid: WebsiteTableReadWrite
@@ -259,14 +259,14 @@ Resources:
                 - dynamodb:UpdateItem
                 - dynamodb:DeleteItem
               Resource:
-                - !GetAtt WebsiteTable.Arn
-                - !Sub "${WebsiteTable.Arn}/index/*"
+                - !GetAtt CampDataTable.Arn
+                - !Sub "${CampDataTable.Arn}/index/*"
       Events:
-        ListSessions:
+        GetCamps:
           Type: HttpApi
           Properties:
             ApiId: !Ref WebsiteApi
-            Path: /api/sessions
+            Path: /api/camps
             Method: GET
         CreateRegistration:
           Type: HttpApi
@@ -274,7 +274,7 @@ Resources:
             ApiId: !Ref WebsiteApi
             Path: /api/registrations
             Method: POST
-        ListRegistrations:
+        AdminGetRegistrations:
           Type: HttpApi
           Properties:
             ApiId: !Ref WebsiteApi
@@ -291,7 +291,7 @@ Resources:
             Auth:
               Authorizer: AdminAuthorizer
 
-  SiteBucket:
+  FrontendBucket:
     Type: AWS::S3::Bucket
     DeletionPolicy: Retain
     UpdateReplacePolicy: Retain
@@ -312,7 +312,7 @@ Resources:
         - Key: Application
           Value: sewing-made-simple
 
-  SiteOriginAccessControl:
+  FrontendOAC:
     Type: AWS::CloudFront::OriginAccessControl
     Properties:
       OriginAccessControlConfig:
@@ -322,7 +322,7 @@ Resources:
         SigningBehavior: always
         SigningProtocol: sigv4
 
-  SiteDistribution:
+  FrontendDistribution:
     Type: AWS::CloudFront::Distribution
     Properties:
       DistributionConfig:
@@ -331,9 +331,9 @@ Resources:
         DefaultRootObject: index.html
         HttpVersion: http2and3
         Origins:
-          - Id: SiteBucketOrigin
-            DomainName: !GetAtt SiteBucket.RegionalDomainName
-            OriginAccessControlId: !GetAtt SiteOriginAccessControl.Id
+          - Id: FrontendBucketOrigin
+            DomainName: !GetAtt FrontendBucket.RegionalDomainName
+            OriginAccessControlId: !GetAtt FrontendOAC.Id
             S3OriginConfig:
               OriginAccessIdentity: ""
           - Id: ApiOrigin
@@ -344,7 +344,7 @@ Resources:
               OriginSSLProtocols:
                 - TLSv1.2
         DefaultCacheBehavior:
-          TargetOriginId: SiteBucketOrigin
+          TargetOriginId: FrontendBucketOrigin
           ViewerProtocolPolicy: redirect-to-https
           AllowedMethods:
             - GET
@@ -359,7 +359,7 @@ Resources:
           ResponseHeadersPolicyId: !Ref SiteSecurityHeaders
           FunctionAssociations:
             - EventType: viewer-request
-              FunctionARN: !GetAtt SiteRoutingFunction.FunctionARN
+              FunctionARN: !GetAtt FrontendRoutingFunction.FunctionARN
         CacheBehaviors:
           - PathPattern: /api/*
             TargetOriginId: ApiOrigin
@@ -380,7 +380,7 @@ Resources:
             CachePolicyId: 4135ea2d-6df8-44a3-9df3-4b5a84be39ad
             OriginRequestPolicyId: b689b0a8-53d0-40ab-baf2-68738e2966ac
 
-  SiteRoutingFunction:
+  FrontendRoutingFunction:
     Type: AWS::CloudFront::Function
     Properties:
       Name: !Sub "${AWS::StackName}-site-routing"
@@ -422,39 +422,39 @@ Resources:
             Preload: true
             Override: true
 
-  SiteBucketPolicy:
+  FrontendBucketPolicy:
     Type: AWS::S3::BucketPolicy
     Properties:
-      Bucket: !Ref SiteBucket
+      Bucket: !Ref FrontendBucket
       PolicyDocument:
         Version: "2012-10-17"
         Statement:
-          - Sid: AllowCloudFrontReadOnly
+          - Sid: AllowCloudFrontServicePrincipalReadOnly
             Effect: Allow
             Principal:
               Service: cloudfront.amazonaws.com
             Action: s3:GetObject
-            Resource: !Sub "${SiteBucket.Arn}/*"
+            Resource: !Sub "${FrontendBucket.Arn}/*"
             Condition:
               StringEquals:
-                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${SiteDistribution}"
+                AWS:SourceArn: !Sub "arn:${AWS::Partition}:cloudfront::${AWS::AccountId}:distribution/${FrontendDistribution}"
 
 Outputs:
-  SiteUrl:
+  FrontendUrl:
     Description: HTTPS website URL (CloudFront).
-    Value: !Sub "https://${SiteDistribution.DomainName}"
+    Value: !Sub "https://${FrontendDistribution.DomainName}"
   CloudFrontDistributionId:
     Description: CloudFront distribution for publishing static assets.
-    Value: !Ref SiteDistribution
-  SiteBucketName:
+    Value: !Ref FrontendDistribution
+  FrontendBucketName:
     Description: Private bucket for static site files and public image assets.
-    Value: !Ref SiteBucket
+    Value: !Ref FrontendBucket
   ApiUrl:
     Description: API Gateway HTTP API base URL.
     Value: !GetAtt WebsiteApi.ApiEndpoint
   DynamoTableName:
     Description: DynamoDB single-table data store.
-    Value: !Ref WebsiteTable
+    Value: !Ref CampDataTable
   CognitoDomain:
     Description: Cognito hosted UI domain.
     Value: !Sub "${CognitoDomainPrefix}.auth.${AWS::Region}.amazoncognito.com"
