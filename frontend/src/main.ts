@@ -130,7 +130,7 @@ function renderHome(): void {
         </p>
         <a class="button button-primary" href="#schedule">Explore camp sessions</a>
       </div>
-      <img src="/images/SewingMadeSimpleForKidsBanner.png" alt="Sewing Made Simple for Kids" />
+      <img src="/images/SewingMadeSimpleForKidsBanner.webp" alt="Sewing Made Simple for Kids" />
     </section>
     <section class="feature-grid" aria-label="What makes camp special">
       <article class="feature-card"><span aria-hidden="true">🧵</span><h2>Learn by making</h2><p>Creative projects turn new sewing skills into something kids are proud to take home.</p></article>

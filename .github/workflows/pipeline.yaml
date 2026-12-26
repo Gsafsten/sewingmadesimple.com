@@ -233,3 +233,16 @@ jobs:
             --no-fail-on-empty-changeset \
             --role-arn ${PROD_CLOUDFORMATION_EXECUTION_ROLE} \
             --parameter-overrides CognitoDomainPrefix=sewingmadesimple-prod-garrett
+      
+      - name: Build and sync frontend to prod S3
+        run: |
+          cd frontend
+          npm ci
+          npm run build
+          cd ..
+          aws s3 sync ./frontend/dist s3://sewingmadesimple-prod-frontendbucket-8uxbzstm3xqp --delete --exclude "images/*"
+          aws s3 sync ./images s3://sewingmadesimple-prod-frontendbucket-8uxbzstm3xqp/images --delete
+
+      - name: Invalidate prod CloudFront cache
+        run: |
+          aws cloudfront create-invalidation --distribution-id E3ABH9VCVQWKDI --paths "/*"
