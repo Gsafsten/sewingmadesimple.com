@@ -94,9 +94,18 @@ try {
 
   const sessionsResponse = await request("/api/sessions?limit=50");
   let sessionsPayload = await expectStatus(sessionsResponse, 200, "List sessions");
+
+  const getSessionsList = (payload) => {
+    if (Array.isArray(payload?.sessions)) return payload.sessions;
+    if (Array.isArray(payload)) return payload;
+    throw new Error(
+      `Expected sessions response to contain a "sessions" array, got: ${JSON.stringify(payload)}`,
+    );
+  };
+
   const visibilityDeadline = Date.now() + 20_000;
   while (
-    !sessionsPayload.sessions.some((item) => item.id === sessionId) &&
+    !getSessionsList(sessionsPayload).some((item) => item.id === sessionId) &&
     Date.now() < visibilityDeadline
   ) {
     await new Promise((resolve) => setTimeout(resolve, 1_000));
@@ -104,7 +113,7 @@ try {
     sessionsPayload = await expectStatus(retryResponse, 200, "List sessions");
   }
   assert.ok(
-    sessionsPayload.sessions.some((item) => item.id === sessionId),
+    getSessionsList(sessionsPayload).some((item) => item.id === sessionId),
     "The sessions API did not return the temporary test session within 20 seconds.",
   );
 
