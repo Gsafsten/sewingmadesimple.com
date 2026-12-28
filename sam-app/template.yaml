@@ -257,8 +257,8 @@ Resources:
         Sourcemap: true
         Minify: true
     Properties:
-      CodeUri: src/
-      Handler: handler.lambdaHandler
+      CodeUri: ../backend/src/
+      Handler: handler.handler
       Policies:
         - Statement:
             - Sid: WebsiteTableReadWrite
