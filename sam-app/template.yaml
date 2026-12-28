@@ -12,6 +12,14 @@ Parameters:
     Default: http://localhost:5173
     Description: Site origin allowed for the Cognito callback, such as the CloudFront URL.
     AllowedPattern: "^https?://[^/]+$"
+Conditions:
+  IsDisposableIntegrationStack: !And
+    - !Equals
+      - !Select [0, !Split ["-", !Ref AWS::StackName]]
+      - sewingmadesimple
+    - !Equals
+      - !Select [1, !Split ["-", !Ref AWS::StackName]]
+      - integration
 
 Globals:
   Function:
@@ -27,9 +35,13 @@ Globals:
 Resources:
   CampDataTable:
     Type: AWS::DynamoDB::Table
-    DeletionPolicy: Retain
-    UpdateReplacePolicy: Retain
+    DeletionPolicy: !If [IsDisposableIntegrationStack, Delete, Retain]
+    UpdateReplacePolicy: !If [IsDisposableIntegrationStack, Delete, Retain]
     Properties:
+      TableName: !If
+        - IsDisposableIntegrationStack
+        - !Sub "${AWS::StackName}-CampDataTable"
+        - !Ref AWS::NoValue
       BillingMode: PAY_PER_REQUEST
       AttributeDefinitions:
         - AttributeName: PK
@@ -266,7 +278,7 @@ Resources:
           Type: HttpApi
           Properties:
             ApiId: !Ref WebsiteApi
-            Path: /api/camps
+            Path: /api/sessions
             Method: GET
         CreateRegistration:
           Type: HttpApi
@@ -293,8 +305,8 @@ Resources:
 
   FrontendBucket:
     Type: AWS::S3::Bucket
-    DeletionPolicy: Retain
-    UpdateReplacePolicy: Retain
+    DeletionPolicy: !If [IsDisposableIntegrationStack, Delete, Retain]
+    UpdateReplacePolicy: !If [IsDisposableIntegrationStack, Delete, Retain]
     Properties:
       PublicAccessBlockConfiguration:
         BlockPublicAcls: true

@@ -41,18 +41,18 @@ const outputs = Object.fromEntries(
 const parameters = Object.fromEntries(
   stack.Parameters.map((entry) => [entry.ParameterKey, entry.ParameterValue]),
 );
-const siteOrigin = outputs.SiteUrl?.replace(/\/$/, "");
-const siteBucket = outputs.SiteBucketName;
+const frontendUrl = outputs.FrontendUrl?.replace(/\/$/, "");
+const frontendBucket = outputs.FrontendBucketName;
 const distributionId = outputs.CloudFrontDistributionId;
 const cognitoDomain = outputs.CognitoDomain;
 const cognitoClientId = outputs.CognitoClientId;
 
-if (!siteOrigin || !siteBucket || !distributionId || !cognitoDomain || !cognitoClientId) {
+if (!frontendUrl || !frontendBucket || !distributionId || !cognitoDomain || !cognitoClientId) {
   throw new Error("The stack is missing outputs required to publish the website.");
 }
-if (parameters.SiteBaseUrl !== siteOrigin) {
+if (parameters.SiteBaseUrl !== frontendUrl) {
   throw new Error(
-    `Update the stack parameter SiteBaseUrl to ${siteOrigin} before publishing so Cognito callbacks and CORS match the site.`,
+    `Update the stack parameter SiteBaseUrl to ${frontendUrl} before publishing so Cognito callbacks and CORS match the site.`,
   );
 }
 
@@ -70,7 +70,7 @@ runAws([
   "s3",
   "sync",
   resolve(repositoryRoot, "frontend/dist"),
-  `s3://${siteBucket}`,
+  `s3://${frontendBucket}`,
   "--region",
   region,
   "--cache-control",
@@ -80,7 +80,7 @@ runAws([
   "s3",
   "cp",
   resolve(repositoryRoot, "frontend/dist/index.html"),
-  `s3://${siteBucket}/index.html`,
+  `s3://${frontendBucket}/index.html`,
   "--region",
   region,
   "--content-type",
@@ -97,4 +97,4 @@ runAws([
   "/",
   "/index.html",
 ]);
-console.log(`Published ${siteOrigin}`);
+console.log(`Published ${frontendUrl}`);

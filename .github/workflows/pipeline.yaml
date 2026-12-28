@@ -37,8 +37,24 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      - run: |
-          # trigger the tests here
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test backend
+        run: |
+          npm ci --prefix backend
+          npm test --prefix backend
+      - name: Build frontend
+        run: |
+          npm ci --prefix frontend
+          npm run build --prefix frontend
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      - name: Validate and build SAM application
+        run: |
+          sam validate --lint --template ${SAM_TEMPLATE}
+          sam build --template ${SAM_TEMPLATE}
 
   delete-feature:
     if: startsWith(github.event.ref, 'feature') && github.event_name == 'delete'
@@ -193,10 +209,90 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: [deploy-testing]
     runs-on: ubuntu-latest
+    env:
+      IT_STACK_NAME: sewingmadesimple-integration-${{ github.run_id }}-${{ github.run_attempt }}
     steps:
       - uses: actions/checkout@v3
-      - run: |
-          # trigger the integration tests here
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: aws-actions/setup-sam@v2
+        with:
+          use-installer: true
+      - uses: actions/download-artifact@v4
+        with:
+          name: packaged-testing.yaml
+      - name: Assume the testing pipeline user role
+        id: aws-credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ env.TESTING_REGION }}
+          role-to-assume: ${{ env.TESTING_PIPELINE_EXECUTION_ROLE }}
+          role-session-name: testing-integration
+          role-duration-seconds: 3600
+          role-skip-session-tagging: true
+      - name: Deploy disposable integration stack
+        run: |
+          COGNITO_DOMAIN_PREFIX="sewingmadesimple-it-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-846797578897"
+          sam deploy --stack-name "${IT_STACK_NAME}" \
+            --template packaged-testing.yaml \
+            --capabilities CAPABILITY_IAM \
+            --region "${TESTING_REGION}" \
+            --s3-bucket "${TESTING_ARTIFACTS_BUCKET}" \
+            --no-confirm-changeset \
+            --no-fail-on-empty-changeset \
+            --role-arn "${TESTING_CLOUDFORMATION_EXECUTION_ROLE}" \
+            --parameter-overrides \
+              "CognitoDomainPrefix=${COGNITO_DOMAIN_PREFIX}"
+      - name: Smoke test isolated API
+        env:
+          TESTING_REGION: ${{ env.TESTING_REGION }}
+        run: |
+          API_URL="$(aws cloudformation describe-stacks \
+            --stack-name "${IT_STACK_NAME}" \
+            --region "${TESTING_REGION}" \
+            --query "Stacks[0].Outputs[?OutputKey=='ApiUrl'].OutputValue | [0]" \
+            --output text)"
+          TABLE_NAME="$(aws cloudformation describe-stacks \
+            --stack-name "${IT_STACK_NAME}" \
+            --region "${TESTING_REGION}" \
+            --query "Stacks[0].Outputs[?OutputKey=='DynamoTableName'].OutputValue | [0]" \
+            --output text)"
+          if [ -z "$API_URL" ] || [ "$API_URL" = "None" ] || \
+             [ -z "$TABLE_NAME" ] || [ "$TABLE_NAME" = "None" ]; then
+            echo "Integration stack is missing ApiUrl or DynamoTableName outputs." >&2
+            exit 1
+          fi
+          npm ci --prefix backend
+          API_URL="$API_URL" \
+          TABLE_NAME="$TABLE_NAME" \
+          AWS_REGION="${TESTING_REGION}" \
+          npm run test:deployed --prefix backend
+      - name: Delete disposable integration stack
+        if: always() && steps.aws-credentials.outcome == 'success'
+        env:
+          TESTING_REGION: ${{ env.TESTING_REGION }}
+        run: |
+          if ! stack_status="$(aws cloudformation describe-stacks \
+            --stack-name "${IT_STACK_NAME}" \
+            --region "${TESTING_REGION}" \
+            --query "Stacks[0].StackStatus" \
+            --output text 2>&1)"; then
+            if [[ "$stack_status" == *"does not exist"* ]]; then
+              echo "Integration stack was not created; nothing to clean up."
+              exit 0
+            fi
+            echo "$stack_status" >&2
+            exit 1
+          fi
+          if [ "$stack_status" != "DELETE_COMPLETE" ]; then
+            aws cloudformation delete-stack \
+              --stack-name "${IT_STACK_NAME}" \
+              --region "${TESTING_REGION}"
+            aws cloudformation wait stack-delete-complete \
+              --stack-name "${IT_STACK_NAME}" \
+              --region "${TESTING_REGION}"
+          fi
 
   deploy-prod:
     if: github.ref == 'refs/heads/main'
@@ -236,8 +332,25 @@ jobs:
       
       - name: Build and sync frontend to prod S3
         run: |
+          COGNITO_DOMAIN="$(aws cloudformation describe-stacks \
+            --stack-name "${PROD_STACK_NAME}" \
+            --region "${PROD_REGION}" \
+            --query "Stacks[0].Outputs[?OutputKey=='CognitoDomain'].OutputValue" \
+            --output text)"
+          COGNITO_CLIENT_ID="$(aws cloudformation describe-stacks \
+            --stack-name "${PROD_STACK_NAME}" \
+            --region "${PROD_REGION}" \
+            --query "Stacks[0].Outputs[?OutputKey=='CognitoClientId'].OutputValue" \
+            --output text)"
+          if [ -z "$COGNITO_DOMAIN" ] || [ "$COGNITO_DOMAIN" = "None" ] || \
+             [ -z "$COGNITO_CLIENT_ID" ] || [ "$COGNITO_CLIENT_ID" = "None" ]; then
+            echo "Production stack is missing CognitoDomain or CognitoClientId outputs." >&2
+            exit 1
+          fi
           cd frontend
           npm ci
+          VITE_COGNITO_DOMAIN="$COGNITO_DOMAIN" \
+          VITE_COGNITO_CLIENT_ID="$COGNITO_CLIENT_ID" \
           npm run build
           cd ..
           aws s3 sync ./frontend/dist s3://sewingmadesimple-prod-frontendbucket-8uxbzstm3xqp --delete --exclude "images/*"
