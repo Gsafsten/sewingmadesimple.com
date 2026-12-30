@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v3
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - name: Test backend
         run: |
           npm ci --prefix backend
@@ -96,7 +96,7 @@ jobs:
       - uses: actions/checkout@v3
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - uses: aws-actions/setup-sam@v2
         with:
           use-installer: true
@@ -132,7 +132,7 @@ jobs:
       - uses: actions/checkout@v3
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - uses: aws-actions/setup-sam@v2
         with:
           use-installer: true
@@ -230,7 +230,7 @@ jobs:
       - uses: actions/checkout@v3
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
       - uses: aws-actions/setup-sam@v2
         with:
           use-installer: true

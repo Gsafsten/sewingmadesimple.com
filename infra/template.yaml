@@ -23,7 +23,7 @@ Conditions:
 
 Globals:
   Function:
-    Runtime: nodejs22.x
+    Runtime: nodejs24.x
     Architectures:
       - arm64
     MemorySize: 256
@@ -253,7 +253,7 @@ Resources:
       BuildProperties:
         EntryPoints:
           - src/handler.ts
-        Target: es2022
+        Target: es2024
         Sourcemap: true
         Minify: true
     Properties:
