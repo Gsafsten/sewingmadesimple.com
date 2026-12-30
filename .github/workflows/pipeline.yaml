@@ -336,6 +336,14 @@ jobs:
 
       - name: Deploy to production account
         run: |
+          SITE_BASE_URL="$(aws cloudformation describe-stacks \
+            --stack-name "${PROD_STACK_NAME}" \
+            --region "${PROD_REGION}" \
+            --query "Stacks[0].Outputs[?OutputKey=='FrontendUrl'].OutputValue | [0]" \
+            --output text 2>/dev/null || true)"
+          if [ -z "$SITE_BASE_URL" ] || [ "$SITE_BASE_URL" = "None" ]; then
+            SITE_BASE_URL="http://localhost:5173"
+          fi
           sam deploy --stack-name ${PROD_STACK_NAME} \
             --template packaged-prod.yaml \
             --capabilities CAPABILITY_IAM \
@@ -343,10 +351,51 @@ jobs:
             --s3-bucket ${PROD_ARTIFACTS_BUCKET} \
             --no-fail-on-empty-changeset \
             --role-arn ${PROD_CLOUDFORMATION_EXECUTION_ROLE} \
-            --parameter-overrides CognitoDomainPrefix=sewingmadesimple-prod-garrett
+            --parameter-overrides \
+              CognitoDomainPrefix=sewingmadesimple-prod-garrett \
+              SiteBaseUrl="${SITE_BASE_URL}"
+
+      - name: Align Cognito callbacks with production site
+        run: |
+          FRONTEND_URL="$(aws cloudformation describe-stacks \
+            --stack-name "${PROD_STACK_NAME}" \
+            --region "${PROD_REGION}" \
+            --query "Stacks[0].Outputs[?OutputKey=='FrontendUrl'].OutputValue | [0]" \
+            --output text)"
+          CURRENT_SITE_BASE_URL="$(aws cloudformation describe-stacks \
+            --stack-name "${PROD_STACK_NAME}" \
+            --region "${PROD_REGION}" \
+            --query "Stacks[0].Parameters[?ParameterKey=='SiteBaseUrl'].ParameterValue | [0]" \
+            --output text)"
+          if [ -z "$FRONTEND_URL" ] || [ "$FRONTEND_URL" = "None" ]; then
+            echo "Production stack is missing its FrontendUrl output." >&2
+            exit 1
+          fi
+          if [ "$CURRENT_SITE_BASE_URL" != "$FRONTEND_URL" ]; then
+            sam deploy --stack-name "${PROD_STACK_NAME}" \
+              --template packaged-prod.yaml \
+              --capabilities CAPABILITY_IAM \
+              --region "${PROD_REGION}" \
+              --s3-bucket "${PROD_ARTIFACTS_BUCKET}" \
+              --no-fail-on-empty-changeset \
+              --role-arn "${PROD_CLOUDFORMATION_EXECUTION_ROLE}" \
+              --parameter-overrides \
+                CognitoDomainPrefix=sewingmadesimple-prod-garrett \
+                SiteBaseUrl="${FRONTEND_URL}"
+          fi
 
       - name: Build and sync frontend to prod S3
         run: |
+          FRONTEND_BUCKET="$(aws cloudformation describe-stacks \
+            --stack-name "${PROD_STACK_NAME}" \
+            --region "${PROD_REGION}" \
+            --query "Stacks[0].Outputs[?OutputKey=='FrontendBucketName'].OutputValue | [0]" \
+            --output text)"
+          DISTRIBUTION_ID="$(aws cloudformation describe-stacks \
+            --stack-name "${PROD_STACK_NAME}" \
+            --region "${PROD_REGION}" \
+            --query "Stacks[0].Outputs[?OutputKey=='CloudFrontDistributionId'].OutputValue | [0]" \
+            --output text)"
           COGNITO_DOMAIN="$(aws cloudformation describe-stacks \
             --stack-name "${PROD_STACK_NAME}" \
             --region "${PROD_REGION}" \
@@ -357,9 +406,11 @@ jobs:
             --region "${PROD_REGION}" \
             --query "Stacks[0].Outputs[?OutputKey=='CognitoClientId'].OutputValue" \
             --output text)"
-          if [ -z "$COGNITO_DOMAIN" ] || [ "$COGNITO_DOMAIN" = "None" ] || \
+          if [ -z "$FRONTEND_BUCKET" ] || [ "$FRONTEND_BUCKET" = "None" ] || \
+             [ -z "$DISTRIBUTION_ID" ] || [ "$DISTRIBUTION_ID" = "None" ] || \
+             [ -z "$COGNITO_DOMAIN" ] || [ "$COGNITO_DOMAIN" = "None" ] || \
              [ -z "$COGNITO_CLIENT_ID" ] || [ "$COGNITO_CLIENT_ID" = "None" ]; then
-            echo "Production stack is missing CognitoDomain or CognitoClientId outputs." >&2
+            echo "Production stack is missing frontend or Cognito outputs." >&2
             exit 1
           fi
           cd frontend
@@ -368,9 +419,14 @@ jobs:
           VITE_COGNITO_CLIENT_ID="$COGNITO_CLIENT_ID" \
           npm run build
           cd ..
-          aws s3 sync ./frontend/dist s3://sewingmadesimple-prod-frontendbucket-8uxbzstm3xqp --delete --exclude "images/*"
-          aws s3 sync ./images s3://sewingmadesimple-prod-frontendbucket-8uxbzstm3xqp/images --delete
+          aws s3 sync ./frontend/dist "s3://${FRONTEND_BUCKET}" --delete --exclude "images/*"
+          aws s3 sync ./images "s3://${FRONTEND_BUCKET}/images" --delete
 
       - name: Invalidate prod CloudFront cache
         run: |
-          aws cloudfront create-invalidation --distribution-id E3ABH9VCVQWKDI --paths "/*"
+          DISTRIBUTION_ID="$(aws cloudformation describe-stacks \
+            --stack-name "${PROD_STACK_NAME}" \
+            --region "${PROD_REGION}" \
+            --query "Stacks[0].Outputs[?OutputKey=='CloudFrontDistributionId'].OutputValue | [0]" \
+            --output text)"
+          aws cloudfront create-invalidation --distribution-id "${DISTRIBUTION_ID}" --paths "/*"

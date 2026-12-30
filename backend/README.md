@@ -43,15 +43,32 @@ cd backend && npm ci && npm test
 cd ../frontend && npm ci && npm run build
 ```
 
-The deployment template is in `../infra/template.yaml`. It provisions only
+To sign in to the deployed administrator dashboard while running the local
+frontend, create `frontend/.env.local` with the deployed stack's `CognitoDomain`
+and `CognitoClientId` outputs, plus its `FrontendUrl` as the API proxy target:
+
+```dotenv
+VITE_COGNITO_DOMAIN=your-domain.auth.us-east-1.amazoncognito.com
+VITE_COGNITO_CLIENT_ID=your-app-client-id
+VITE_API_PROXY_TARGET=https://your-cloudfront-domain
+```
+
+Run the frontend at `http://localhost:5173` or `http://127.0.0.1:5173`.
+Both local origins are allowed for Cognito callbacks and API CORS. The Vite
+proxy forwards local `/api` requests to the deployed site when
+`VITE_API_PROXY_TARGET` is set; without it, the proxy targets the local API at
+`http://127.0.0.1:3000`.
+
+The active deployment template is `../sam-app/template.yaml`. It provisions only
 serverless resources; it does not create EC2 instances or a load balancer.
 Before the first release, finish the rest of the site features, approve current
 waiver/privacy language, and exercise deployment and backup recovery in a
 non-production AWS account. The current registration collects guardian
 confirmation, not a liability waiver.
 
-After deploying the stack and configuring `SiteBaseUrl` to match the CloudFront
-site origin, publish the frontend and bundled site images with
+The production pipeline configures `SiteBaseUrl` from the stack's CloudFront
+output, which is required for Cognito callbacks and API CORS. To publish
+manually, configure `SiteBaseUrl` to match the CloudFront site origin, then run
 `node scripts/publish-static-site.mjs <stack-name> <aws-region>`. The script
 builds with the Cognito browser settings from CloudFormation outputs, syncs to
 the private site bucket, and invalidates the SPA entry point.

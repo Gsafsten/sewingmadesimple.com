@@ -204,8 +204,12 @@ Resources:
         - COGNITO
       CallbackURLs:
         - !Sub "${SiteBaseUrl}/auth/callback"
+        - http://localhost:5173/auth/callback
+        - http://127.0.0.1:5173/auth/callback
       LogoutURLs:
         - !Sub "${SiteBaseUrl}/"
+        - http://localhost:5173/
+        - http://127.0.0.1:5173/
       ExplicitAuthFlows:
         - ALLOW_USER_SRP_AUTH
         - ALLOW_REFRESH_TOKEN_AUTH
@@ -244,6 +248,8 @@ Resources:
           - Authorization
         AllowOrigins:
           - !Ref SiteBaseUrl
+          - http://localhost:5173
+          - http://127.0.0.1:5173
         MaxAge: 600
 
   ApiFunction:

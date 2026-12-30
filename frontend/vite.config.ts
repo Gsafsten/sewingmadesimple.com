@@ -2,7 +2,7 @@ import { cpSync, createReadStream, existsSync } from "node:fs";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Plugin } from "vite";
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 
 const frontendDirectory = fileURLToPath(new URL(".", import.meta.url));
 const imageDirectory = resolve(frontendDirectory, "../images");
@@ -54,12 +54,19 @@ function siteAssets(): Plugin {
   };
 }
 
-export default defineConfig({
-  publicDir: false,
-  plugins: [siteAssets()],
-  server: {
-    proxy: {
-      "/api": "http://127.0.0.1:3000",
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, frontendDirectory, "");
+
+  return {
+    publicDir: false,
+    plugins: [siteAssets()],
+    server: {
+      proxy: {
+        "/api": {
+          target: env.VITE_API_PROXY_TARGET || "http://127.0.0.1:3000",
+          changeOrigin: true,
+        },
+      },
     },
-  },
+  };
 });
