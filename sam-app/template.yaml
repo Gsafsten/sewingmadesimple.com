@@ -20,6 +20,9 @@ Conditions:
     - !Equals
       - !Select [1, !Split ["-", !Ref AWS::StackName]]
       - integration
+  IsLocalSiteBaseUrl: !Or
+    - !Equals [!Ref SiteBaseUrl, "http://localhost:5173"]
+    - !Equals [!Ref SiteBaseUrl, "http://127.0.0.1:5173"]
 
 Globals:
   Function:
@@ -203,11 +206,11 @@ Resources:
       SupportedIdentityProviders:
         - COGNITO
       CallbackURLs:
-        - !Sub "${SiteBaseUrl}/auth/callback"
+        - !If [IsLocalSiteBaseUrl, !Ref AWS::NoValue, !Sub "${SiteBaseUrl}/auth/callback"]
         - http://localhost:5173/auth/callback
         - http://127.0.0.1:5173/auth/callback
       LogoutURLs:
-        - !Sub "${SiteBaseUrl}/"
+        - !If [IsLocalSiteBaseUrl, !Ref AWS::NoValue, !Sub "${SiteBaseUrl}/"]
         - http://localhost:5173/
         - http://127.0.0.1:5173/
       ExplicitAuthFlows:
@@ -247,7 +250,7 @@ Resources:
           - Content-Type
           - Authorization
         AllowOrigins:
-          - !Ref SiteBaseUrl
+          - !If [IsLocalSiteBaseUrl, !Ref AWS::NoValue, !Ref SiteBaseUrl]
           - http://localhost:5173
           - http://127.0.0.1:5173
         MaxAge: 600
