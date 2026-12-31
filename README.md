@@ -16,4 +16,4 @@ Amazon CloudFront (OAC, TLS, Security Headers)
    ├── /*       ──▶ Amazon S3 (Private bucket: Vite SPA + WebP media)
    └── /api/*   ──▶ API Gateway HTTP API (JWT Authorizer via Cognito)
                        └──▶ AWS Lambda (Node.js 24, ARM64, esbuild)
-                               └──▶ Amazon DynamoDB (Single-table design, GSIs)
+                               └──▶ Amazon DynamoDB (Single-table design, GSIs).
