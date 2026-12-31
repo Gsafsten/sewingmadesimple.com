@@ -8,12 +8,4 @@ A ground-up cloud modernization designed to replace my mother's 20+ year-old sma
 
 ## Architecture Overview
 
-```text
-User (HTTPS)
-   │
-   ▼
-Amazon CloudFront (OAC, TLS, Security Headers)
-   ├── /*       ──▶ Amazon S3 (Private bucket: Vite SPA + WebP media)
-   └── /api/*   ──▶ API Gateway HTTP API (JWT Authorizer via Cognito)
-                       └──▶ AWS Lambda (Node.js 24, ARM64, esbuild)
-                               └──▶ Amazon DynamoDB (Single-table design, GSIs).
+![Sewing Made Simple Serverless AWS Architecture](docs/architecture-diagram.png)
